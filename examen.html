@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Арена мехатроніки — екзамен</title>
+<meta name="claude:search" content="Ігрове екзаменаційне середовище з основ мехатроніки, робототехніки та промислових роботів у стилі темної арени виживання. Студент вводить прізвище, ім'я та групу, тягне білет із 50, за дві години проходить тест із 30 питань по дев'яти секторах арени, зокрема про дроїдів «Зоряних війн», і практичне випробування з моделювання гідро- чи пневмосистеми в Hopsan. Дари спонсорів, ва-банк, серії відповідей, таймер, підсумковий протокол на 40 балів панель викладача і живе табло з плитками-портретами учасників та їхнім станом.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Fira+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111214;--bg2:#1a1b1f;--bg3:#24252b;--line:#34363e;--ink:#ece8df;--mute:#a19d94;--ember:#ff6a2b;--ember2:#ffa36b;--gold:#e2b04f;--ok:#4cc38a;--bad:#ef4b4b;--steel:#7d8590}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Oswald,"Fira Sans",sans-serif;font-weight:700;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+code{font-family:ui-monospace,Consolas,monospace;background:#0b0b0d;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:.88em;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.btn{min-height:44px;padding:10px 20px;border-radius:8px;border:1px solid var(--line);background:var(--bg3);font-weight:600}
+.btn.hot{background:var(--ember);border-color:var(--ember);color:#160a04}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1205}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;background:rgba(17,18,20,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;padding:8px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;font-family:Oswald;font-size:20px;letter-spacing:.02em}
+.brand svg{width:34px;height:34px}
+.brand small{display:block;font:12px "Fira Sans";color:var(--mute);letter-spacing:0}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.chipx{display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px}
+.chipx b{font-family:Oswald;font-size:18px}
+.tmr{position:relative;width:46px;height:46px}
+.tmr svg{width:46px;height:46px;transform:rotate(-90deg)}
+.tmr.warn b{color:var(--bad)}
+.tmr.warn{animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.6)}}
+.sndb{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+</style>
+<header class="top"><div class="in">
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#ff6a2b" stroke-width="3"/><path d="M20 6l4 10h-8zM20 34l-4-10h8zM6 20l10-4v8zM34 20l-10 4v-8z" fill="#e2b04f"/><circle cx="20" cy="20" r="4" fill="#ff6a2b"/></svg><div>Арена мехатроніки<small>Полтавський фаховий коледж ПУЕТ</small></div></div>
+ <div class="hud" id="hud" hidden>
+  <div class="chipx" title="Учасник"><span id="hName"></span></div>
+  <div class="chipx" id="hLive" hidden title="Ваш стан видно на табло викладача"><i style="width:9px;height:9px;border-radius:50%;background:#4cc38a;display:inline-block"></i>табло</div>
+  <div class="chipx">Білет <b id="hVar"></b></div>
+  <div class="chipx">Бали <b id="hScore">0</b><span style="color:var(--mute)">/40</span></div>
+  <div class="chipx" title="Серія правильних відповідей"><svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 3 2 4 3 4-1-4 0-8 1-11z" fill="#ff6a2b"/></svg><b id="hStreak">0</b></div>
+  <div class="chipx tmr-wrap"><div class="tmr" id="tmr"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="#34363e" stroke-width="5"/><circle id="tmrArc" cx="23" cy="23" r="19" fill="none" stroke="#e2b04f" stroke-width="5" stroke-dasharray="119.4" stroke-dashoffset="0" stroke-linecap="round"/></svg></div><b id="tmrTxt">2:00:00</b></div>
+  <button class="sndb" id="sndBtn" type="button" aria-label="Звук увімкнено" title="Звук"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 7h3l5-4v14l-5-4H3z" fill="currentColor"/><path id="sndWave" d="M14 6c2 2 2 6 0 8M16 4c3 3 3 9 0 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
+ </div>
+</div></header>
+
+<style>
+#entry{background:radial-gradient(1200px 600px at 75% 30%,#3a1a0c 0%,#111214 60%)}
+.hero{max-width:1240px;margin:auto;padding:28px 16px 36px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);text-transform:uppercase;letter-spacing:.01em}
+.hero h1 span{color:var(--ember)}
+.lead{color:#cfc9bd;max-width:60ch;margin:12px 0 18px}
+.arenaArt{width:100%;max-width:540px;justify-self:center}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.rule{background:rgba(26,27,31,.85);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rule b{display:block;font-family:Oswald;font-size:28px;color:var(--gold);line-height:1}
+.rule span{font-size:13px;color:var(--mute)}
+.form{background:rgba(26,27,31,.92);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form h2{grid-column:1/-1;font-size:22px}
+.fld{display:grid;gap:4px}
+.fld label{font-size:13px;color:var(--mute)}
+.fld input{min-height:44px;font-size:16px;padding:8px 12px;background:#0d0e10;border:1px solid var(--line);border-radius:8px}
+.fld input:focus{border-color:var(--gold)}
+.full{grid-column:1/-1}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#cfc9bd}
+.chk input{width:22px;height:22px;accent-color:var(--ember);flex:none;margin-top:1px}
+.err{color:var(--bad);font-size:14px;min-height:1.2em}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.arenaArt{max-width:380px;order:-1}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.form{grid-template-columns:1fr}}
+.sectors{max-width:1240px;margin:auto;padding:0 16px 40px}
+.sectors h2{font-size:26px;margin-bottom:12px}
+.secgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sec{border-radius:12px;padding:12px 14px;background:var(--bg2);border-left:6px solid}
+.sec b{font-family:Oswald;font-size:17px;display:block}
+.sec span{font-size:13px;color:var(--mute)}
+@media(max-width:800px){.secgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="entry">
+ <section class="hero">
+  <div>
+   <h1>Екзаменаційні Ігри:<br><span>основи мехатроніки</span> та робототехніки</h1>
+   <p class="lead">Ти виходиш на арену з дев'яти секторів знань — є навіть сектор дроїдів далекої-далекої галактики. Жеребкування визначить твій білет. Дві години, тридцять випробувань і фінальна місія в симуляторі Hopsan. Спонсори допоможуть, але ризикувати доведеться самому.</p>
+   <div class="rules">
+    <div class="rule"><b>2:00</b><span>години від старту, потім арена закривається</span></div>
+    <div class="rule"><b>30</b><span>питань тесту — до 24 балів</span></div>
+    <div class="rule"><b>16</b><span>балів за місію в Hopsan</span></div>
+    <div class="rule"><b>40</b><span>балів максимум за екзамен</span></div>
+   </div>
+   <form class="form" id="regForm" novalidate>
+    <h2>Реєстрація учасника</h2>
+    <div class="fld"><label for="fSur">Прізвище</label><input id="fSur" autocomplete="family-name" required></div>
+    <div class="fld"><label for="fName">Ім'я</label><input id="fName" autocomplete="given-name" required></div>
+    <div class="fld"><label for="fGroup">Група</label><input id="fGroup" placeholder="напр., М-31" required></div>
+    <div class="fld"><label for="fTicket">Білет від викладача (1–50, необов'язково)</label><input id="fTicket" inputmode="numeric" placeholder="порожньо — жеребкування"></div>
+    <label class="chk full"><input type="checkbox" id="fAgree"> Я ознайомився(-лася) з правилами: таймер не зупиняється, відповідь фіксується одразу, перемикання вкладок реєструється в протоколі.</label>
+    <div class="err full" id="regErr" aria-live="polite"></div>
+    <button class="btn hot full" type="submit">До жеребкування</button>
+   </form>
+  </div>
+  <svg class="arenaArt" id="heroArt" viewBox="0 0 400 400" role="img" aria-label="Карта арени з восьми секторів"></svg>
+ </section>
+ <section class="sectors">
+  <h2>Сектори арени</h2>
+  <div class="secgrid" id="secGrid"></div>
+  <p style="color:var(--mute);font-size:14px;margin-top:14px">Дари спонсорів: <b style="color:var(--ink)">Розвідка</b> прибирає два хибні варіанти (×2), <b style="color:var(--ink)">Обмін</b> замінює питання іншим з того самого сектора (×1), <b style="color:var(--ink)">Ва-банк</b> подвоює ставку на питання: +0,8 бала за правильну відповідь або −0,8 за хибну (×3). Серія з 5 правильних відповідей приносить нову Розвідку. Тест не може дати більше 24 і менше 0 балів.</p>
+ </section>
+</main>
+
+<style>
+.ovl{position:fixed;inset:0;z-index:50;background:rgba(8,8,9,.92);display:grid;place-items:center;padding:16px}
+.drawBox{text-align:center;max-width:560px;width:100%}
+.drawBox h2{font-size:clamp(28px,5vw,44px);text-transform:uppercase}
+.drum{margin:22px auto;width:min(320px,80vw);height:180px;border-radius:20px;background:linear-gradient(#000,#1d1e22 30%,#1d1e22 70%,#000);border:3px solid var(--gold);display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:0 0 60px rgba(255,106,43,.25)}
+.drum b{font-family:Oswald;font-size:120px;color:var(--ember);line-height:1}
+.drum::before,.drum::after{content:"";position:absolute;left:0;right:0;height:40px;background:linear-gradient(#000,transparent)}
+.drum::after{bottom:0;transform:scaleY(-1)}
+.drawBox p{color:#cfc9bd}
+</style>
+<div class="ovl" id="drawOvl" hidden><div class="drawBox">
+ <h2 id="drawTitle">Жеребкування</h2>
+ <p id="drawWho"></p>
+ <div class="drum"><b id="drumNum">?</b></div>
+ <p id="drawMsg">Барабан обертається…</p>
+ <button class="btn hot" id="startBtn" type="button" hidden>Вийти на арену — старт 2:00:00</button>
+</div></div>
+
+<style>
+#arena{max-width:1240px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-weight:600}
+.tab[aria-selected=true]{background:var(--ember);color:#160a04;border-color:var(--ember)}
+.tab.fin{margin-left:auto;background:transparent;border-color:var(--gold);color:var(--gold)}
+.agrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media(max-width:900px){.agrid{grid-template-columns:1fr}.qCard{order:-1}}
+@media(max-width:600px){.brand div{display:none}.chipx{padding:4px 8px;font-size:13px}.hud{margin-left:0;gap:6px}.top .in{padding:6px 10px}}
+.mapCard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.mapCard svg{width:100%;display:block}
+.node{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);padding:6px 4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.qCard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative;overflow:hidden}
+.qHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sChip{padding:3px 10px;border-radius:20px;font-size:13px;font-weight:700;color:#111}
+.qNo{font-family:Oswald;font-size:15px;color:var(--mute)}
+.qText{font-size:clamp(19px,2.3vw,23px);font-weight:600;line-height:1.35;margin:6px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg3);transition:transform .12s,border-color .12s}
+.opt:hover:not(:disabled){border-color:var(--gold);transform:translateX(3px)}
+.opt .lt{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-family:Oswald;background:#0d0e10;color:var(--gold)}
+.opt.gone{opacity:.18}
+.opt.ok{border-color:var(--ok);background:#13301f}
+.opt.bad{border-color:var(--bad);background:#3a1414}
+.opt:disabled{cursor:default}
+.gifts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.gift{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:#0d0e10;font-size:14px;font-weight:600}
+.gift .n{font-family:Oswald;color:var(--gold);font-size:18px}
+.gift[aria-pressed=true]{border-color:var(--ember);background:#3a1a0c;box-shadow:0 0 0 2px var(--ember) inset}
+.qNav{display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.fx{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;font-family:Oswald;font-size:56px;opacity:0}
+.fx.on{animation:fx 1.1s ease-out}
+@keyframes fx{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.25) translateY(-30px)}}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.bar .tr{height:10px;background:#0d0e10;border-radius:6px;overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+</style>
+<main id="arena" hidden>
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tabTest" aria-selected="true" type="button">Арена знань · тест</button>
+  <button class="tab" role="tab" id="tabPr" aria-selected="false" type="button">Місія Hopsan · практика</button>
+  <button class="tab fin" id="tabFin" type="button">Завершити Ігри</button>
+ </div>
+ <section id="viewTest" class="agrid">
+  <div class="mapCard">
+   <svg id="arenaMap" viewBox="0 0 400 400" role="img" aria-label="Карта арени: прогрес тесту"></svg>
+   <div class="legend"><span><i style="background:#4cc38a"></i>правильно</span><span><i style="background:#ef4b4b"></i>хибно</span><span><i style="background:#ece8df"></i>поточне</span><span><i style="border:2px solid #7d8590"></i>попереду</span></div>
+   <div class="bars" id="secBars"></div>
+  </div>
+  <div class="qCard" id="qCard">
+   <div class="qHead"><span class="sChip" id="qSec"></span><span class="qNo" id="qNo"></span><span class="qNo" id="qVal" style="margin-left:auto"></span></div>
+   <div class="qText" id="qText"></div>
+   <div class="opts" id="qOpts"></div>
+   <div class="gifts" id="gifts">
+    <button class="gift" id="gScout" type="button"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 12l5 5" stroke="currentColor" stroke-width="2"/></svg>Розвідка 50/50 <span class="n" id="nScout">2</span></button>
+    <button class="gift" id="gSwap" type="button"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 6h12l-3-3M16 12H4l3 3" stroke="currentColor" stroke-width="2" fill="none"/></svg>Обмін <span class="n" id="nSwap">1</span></button>
+    <button class="gift" id="gBank" type="button" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 1l2.4 5 5.6.8-4 3.9.9 5.5L9 13.6 4.1 16.2l.9-5.5-4-3.9 5.6-.8z" fill="currentColor"/></svg>Ва-банк <span class="n" id="nBank">3</span></button>
+   </div>
+   <div class="qNav"><button class="btn" id="prevQ" type="button">← Назад</button><button class="btn gold" id="nextQ" type="button">Далі →</button></div>
+   <div class="fx" id="fx"></div>
+  </div>
+ </section>
+
+<style>
+.mis{display:grid;gap:16px}
+.misHead{background:linear-gradient(120deg,#3a1a0c,#1a1b1f 70%);border:1px solid var(--line);border-radius:16px;padding:18px}
+.misHead h2{font-size:clamp(24px,3.4vw,34px)}
+.misHead .k{color:var(--gold);font-family:Oswald;font-size:15px}
+.misHead p{color:#cfc9bd;margin:8px 0 0;max-width:80ch}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px}
+@media(max-width:900px){.mgrid{grid-template-columns:1fr}}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:19px;margin-bottom:10px}
+.sch{width:100%;display:block;background:#0d0e10;border-radius:12px}
+.sch .ln{stroke:#a19d94;stroke-width:3;fill:none}.sch .ln2{stroke:#e2b04f;stroke-width:2;fill:none}.sch .ln3{stroke:#ece8df;stroke-width:5}
+.sch .el{fill:#1a1b1f;stroke:#e2b04f;stroke-width:2.5}.sch .ac{fill:#ff6a2b}.sch .ac2{fill:#e2b04f}.sch .ac3{stroke:#ff6a2b;stroke-width:3}.sch .fl{fill:#e2b04f}
+.sch .lb{fill:#ece8df;font:13px "Fira Sans";text-anchor:middle}.sch .lb.dk{fill:#1a1205;font-weight:700}
+.ptab{width:100%;border-collapse:collapse;font-size:15px}
+.ptab td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.ptab td:last-child{text-align:right;font-weight:700;color:var(--gold);white-space:nowrap}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px}
+.ans{display:grid;gap:10px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;align-items:center;padding:10px;border-radius:12px;background:var(--bg3);border:1px solid var(--line)}
+.arow label{font-size:14px}
+.arow label small{display:block;color:var(--mute)}
+.arow input{min-height:44px;width:100%;font-size:16px;padding:8px 10px;background:#0d0e10;border:1px solid var(--line);border-radius:8px}
+.arow .hint{min-height:44px;padding:6px 10px;border-radius:8px;border:1px dashed var(--gold);background:transparent;color:var(--gold);font-size:13px}
+.arow .hx{grid-column:1/-1;font-size:14px;color:var(--ember2)}
+.arow.ok{border-color:var(--ok)}.arow.bad{border-color:var(--bad)}
+.arow .res{grid-column:1/-1;font-size:14px}
+.sim{border-color:var(--gold)}
+@media(max-width:560px){.arow{grid-template-columns:minmax(0,1fr) 120px}.arow .hint{grid-column:1/-1}}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.drop{display:grid;gap:6px;padding:12px;border:2px dashed var(--line);border-radius:12px;font-size:14px}
+.drop input{font-size:14px}
+.drop img{max-width:100%;border-radius:8px;max-height:140px;object-fit:contain}
+@media(max-width:560px){.files{grid-template-columns:1fr}}
+</style>
+ <section id="viewPr" class="mis" hidden></section>
+</main>
+
+<style>
+#final{max-width:1240px;margin:auto;padding:20px 16px 50px}
+.fHero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:center;background:radial-gradient(800px 400px at 20% 40%,#3a1a0c,#1a1b1f 70%);border:1px solid var(--line);border-radius:20px;padding:22px}
+@media(max-width:860px){.fHero{grid-template-columns:1fr}}
+.fHero h1{font-size:clamp(32px,5vw,50px);text-transform:uppercase}
+.gauge{width:100%;max-width:320px;justify-self:center}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.kpi{background:rgba(13,14,16,.7);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi b{display:block;font-family:Oswald;font-size:30px;color:var(--gold)}
+.kpi span{font-size:13px;color:var(--mute)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{padding:6px 12px;border-radius:20px;border:1px solid var(--gold);color:var(--gold);font-size:13px;font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr}}
+.rep{width:100%;min-height:220px;font:13px/1.5 ui-monospace,Consolas,monospace;background:#0d0e10;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)}
+.rtab{width:100%;border-collapse:collapse;font-size:14px}
+.rtab td,.rtab th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+</style>
+<main id="final" hidden></main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--bg2);border:1px solid var(--gold);border-radius:16px;padding:20px;max-width:520px;width:100%}
+.mbox h3{font-size:24px;margin-bottom:8px}
+.mrow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:var(--gold);color:#1a1205;padding:12px 18px;border-radius:12px;font-weight:700;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.foot{max-width:1240px;margin:auto;padding:16px;color:var(--mute);font-size:13px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line)}
+.linkb{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px}
+#teach{max-width:1000px;width:100%;max-height:90vh;overflow:auto}
+#teach select,#teach input,#teach textarea{background:#0d0e10;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px;font-size:16px}
+</style>
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><div id="mBody"></div><div class="mrow" id="mBtns"></div></div></div>
+<div class="modal" id="teachOvl" hidden><div class="mbox" id="teach" role="dialog" aria-modal="true" aria-label="Панель викладача"></div></div>
+<style>
+#board{position:fixed;inset:0;z-index:55;background:#0b0b0d;overflow:auto}
+.bTop{position:sticky;top:0;z-index:2;background:linear-gradient(#0b0b0d 85%,rgba(11,11,13,0));padding:14px 16px 10px}
+.bTop .in{max-width:1600px;margin:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bTop h2{font-size:clamp(26px,3.4vw,40px);text-transform:uppercase;letter-spacing:.02em}
+.bTop h2 span{color:var(--ember)}
+.bStats{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.bStat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.bStat b{display:block;font-family:Oswald,"Arial Narrow",sans-serif;font-size:24px;color:var(--ink);line-height:1.1}
+.bCtl{max-width:1600px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bCtl select,.bCtl input{min-height:44px;font-size:16px;background:#0d0e10;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.bLive{font-size:13px;color:var(--mute)}
+.bBody{max-width:1600px;margin:auto;padding:6px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media(max-width:1000px){.bBody{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-content:start}
+.pt{position:relative;background:linear-gradient(#1a1b1f,#121316);border:2px solid var(--sc,#7d8590);border-radius:14px;padding:12px;text-align:center;box-shadow:0 0 22px -8px var(--sc,#000);transition:filter .4s,opacity .4s}
+.pt .por{position:relative;width:96px;height:96px;margin:2px auto 8px}
+.pt .por svg{width:96px;height:96px}
+.pt .tk{position:absolute;right:-6px;top:-4px;background:var(--sc);color:#111;font:700 13px Oswald,"Arial Narrow",sans-serif;border-radius:8px;padding:1px 7px}
+.pt h4{font:700 20px/1.1 Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;margin:0;letter-spacing:.02em;overflow-wrap:anywhere}
+.pt .nm{font-size:15px}
+.pt .gr{font-size:12px;color:var(--mute)}
+.pt .sc{font:700 40px/1 Oswald,"Arial Narrow",sans-serif;color:var(--sc);margin:8px 0 2px}
+.pt .sc small{font-size:15px;color:var(--mute)}
+.pt .stl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--sc);border-radius:20px;padding:2px 10px}
+.pt .pb{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#0d0e10;margin:10px 0 6px}
+.pt .pb i{display:block;height:100%}
+.pt .mt{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.pt.off{filter:grayscale(1);opacity:.55}
+.pt.flash{animation:flash 1.4s}
+@keyframes flash{30%{transform:scale(1.04);box-shadow:0 0 40px var(--sc)}}
+.tick{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;align-self:start;position:sticky;top:150px;max-height:70vh;overflow:auto}
+.tick h3{font-size:18px;margin-bottom:8px}
+.tick ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.tick li{border-left:3px solid var(--ember);padding-left:8px}
+.tick li small{display:block;color:var(--mute);font-size:12px}
+.empty{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+</style>
+<section id="board" hidden aria-label="Табло арени">
+ <div class="bTop"><div class="in"><svg width="46" height="46" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#ff6a2b" stroke-width="3"/><path d="M20 6l4 10h-8zM20 34l-4-10h8zM6 20l10-4v8zM34 20l-10 4v-8z" fill="#e2b04f"/><circle cx="20" cy="20" r="4" fill="#ff6a2b"/></svg><h2>Табло <span>арени</span></h2>
+  <div class="bStats" id="bStats"></div></div>
+  <div class="bCtl"><label class="bLive" for="bSort">Порядок</label><select id="bSort"><option value="sc">за балами</option><option value="name">за прізвищем</option><option value="gr">за групою</option><option value="st">за станом</option></select>
+  <input id="bFilter" placeholder="Фільтр: група або прізвище" aria-label="Фільтр учасників">
+  <button class="btn" id="bAdd" type="button">Додати за протоколом</button><button class="btn" id="bClear" type="button">Очистити табло</button><button class="btn gold" id="bClose" type="button">Закрити</button>
+  <span class="bLive" id="bLive" aria-live="polite"></span></div></div>
+ <div class="bBody"><div class="tiles" id="tiles"></div><aside class="tick"><h3>Хроніка Ігор</h3><ol id="ticker"></ol></aside></div>
+</section>
+<div class="toast" id="toast" hidden></div>
+<footer class="foot"><span>Екзамен «Основи мехатроніки та робототехніки, промислові роботи» · 50 білетів · 207 питань · 5 типів місій Hopsan</span><button class="linkb" id="teachBtn" type="button">Для викладача</button></footer>
+<script>
+/* Банк питань. У кожному записі перший варіант — правильний; порядок варіантів перемішується для кожного білета. */
+const TOPICS=[
+ {id:"T1",name:"Історія і поняття мехатроніки",short:"Історія",q:3,c:"#e8542a"},
+ {id:"T2",name:"Архітектура мехатронних систем",short:"Архітектура",q:4,c:"#d9a23a"},
+ {id:"T3",name:"Промислові роботи",short:"Роботи",q:3,c:"#3d8fd6"},
+ {id:"T4",name:"Кінематика маніпуляторів",short:"Кінематика",q:4,c:"#8a6ad8"},
+ {id:"T5",name:"Динаміка і керування",short:"Керування",q:3,c:"#d6487a"},
+ {id:"T6",name:"Приводи і зв'язані графи",short:"Приводи",q:3,c:"#2fae8f"},
+ {id:"T7",name:"Пневматика і гідравліка",short:"Гідро-пневмо",q:4,c:"#4bb8d1"},
+ {id:"T8",name:"Моделювання в Hopsan",short:"Hopsan",q:4,c:"#b5c43a"},
+ {id:"T9",name:"Дроїди «Зоряних війн»",short:"Дроїди",q:2,c:"#c8ccd4"}
+];
+const BANK={
+T1:[
+["Хто і коли ввів термін «мехатроніка»?","Тецуро Морі (Yaskawa Electric), 1969 р.","Норберт Вінер, 1948 р.","Джордж Девол, 1954 р.","Карел Чапек, 1920 р."],
+["Хто вперше вжив слово «робот»?","Карел Чапек у п'єсі «R.U.R.» (1920)","Айзек Азімов в оповіданні «Хоровод» (1942)","Тецуро Морі (1969)","Леонардо да Вінчі (1495)"],
+["Хто вперше вжив термін «robotics» (робототехніка)?","Айзек Азімов, 1942 р.","Карел Чапек, 1920 р.","Норберт Вінер, 1948 р.","Джозеф Енгельбергер, 1961 р."],
+["Що означає чеське слово «robota», від якого походить «робот»?","Примусова праця, панщина","Розумна машина","Залізна людина","Самохідний механізм"],
+["На заводі якої компанії в 1961 р. встановили перший промисловий робот Unimate?","General Motors","Ford","Daimler Benz","Toyota"],
+["Кого вважають батьками промислової робототехніки?","Джорджа Девола і Джозефа Енгельбергера","Жака Денавіта і Річарда Хартенберга","Норберта Вінера і Клода Шеннона","Тецуро Морі і Айзека Азімова"],
+["Хто автор книги «Кібернетика, або керування і зв'язок у тварині і машині» (1948)?","Норберт Вінер","Клод Шеннон","Росс Ешбі","Вільям Грей Уолтер"],
+["Яке ключове поняття кібернетики Вінера лежить в основі керування мехатронними системами?","Зворотний зв'язок","Однорідні координати","Кінематична пара","Зв'язаний граф"],
+["Хто в 1922 р. математично обґрунтував закон ПІД-регулювання?","Микола Мінорський","Норберт Вінер","Блез Паскаль","Генрі Пейнтер"],
+["Чим верстат Жаккарда (1801) важливий для історії мехатроніки?","Працював за змінною програмою на перфокартах","Мав перший електродвигун","Був першим маніпулятором","Використовував гідравлічний привод"],
+["Який робот 1973 р. став першим шестиосьовим промисловим роботом з електроприводом усіх осей?","KUKA Famulus","Unimate 1900","Versatran","ABB YuMi"],
+["Чому «Луноход-1» (1970) — яскравий приклад мехатроніки?","Кожне з восьми коліс мало власний електродвигун (мотор-колесо)","Він керувався перфокартами","Мав гідравлічний маніпулятор","Був антропоморфним роботом"],
+["Що зображує діаграма RPI (Rensselaer Polytechnic Institute)?","Мехатроніку як перетин механіки, електроніки та комп'ютерного керування","Структуру гідроприводу","Етапи V-моделі","Класифікацію промислових роботів"],
+["Що є кінцевою метою будь-якої мехатронної системи?","Реалізація заданого функціонального руху","Обробка інформації","Генерування електроенергії","Передавання даних мережею"],
+["Які чотири частини містить узагальнена структура комп'ютеризованої машини за Є. П. Поповим?","Механічний пристрій, блок приводів, пристрій комп'ютерного керування, сенсорна система","Двигун, редуктор, муфта, вал","ПЛК, HMI, SCADA, ERP","Компресор, фільтр, клапан, циліндр"],
+["Типовий мехатронний модуль першого покоління (1970-ті) — це…","Мотор-редуктор","Інтелектуальний модуль руху з шиною EtherCAT","Мотор-шпиндель на електромагнітних опорах","Безсенсорний сервопривод"],
+["Чим характеризується друге покоління мехатронних модулів (1980-ті)?","Вбудовуванням мініатюрних датчиків (енкодера, тахогенератора) та електроніки обробки","Простим об'єднанням двигуна і редуктора без електроніки","Повною інтеграцією мікроконтролера і силового інвертора","Керуванням від перфострічки"],
+["Що зробило можливим третій рівень інтеграції мехатронних модулів?","Дешеві мікроконтролери, сигнальні процесори (DSP) та інтелектуальні силові модулі (IPM)","Винахід електромагнітного реле","Поява перфострічки","Гідравлічні підсилювачі"],
+["Який сепаратний інтерфейс виключає інтелектуальний сенсор?","І4 — окремий АЦП і підсилювач","І3 — механічні передачі","І1 — людино-машинний інтерфейс","І2 — окремий ЦАП"],
+["У чому полягає суть мехатронного підходу?","Мінімізувати або виключити сепаратні інтерфейси, інтегруючи елементи в єдині модулі","Збільшити кількість інтерфейсних блоків","Замінити електроніку механікою","Використовувати лише пневматичні приводи"],
+["Яка подія 1986 р. стала прикладом екстремальної робототехніки на Землі?","Ліквідація аварії на Чорнобильській АЕС","Посадка Viking на Марс","Запуск зондів Voyager","Аварія на АЕС Трі-Майл-Айленд"],
+["Яку організаційну проблему впровадження мехатроніки названо в лекції?","Потрібно руйнувати ізольовані відділи і створювати мультидисциплінарні команди","Надлишок інженерів широкого профілю","Відсутність мікропроцесорів на ринку","Заборона роботів законом"],
+["Системи ABS та ESP в автомобілі — це приклад…","Мехатронних систем безпеки","Пневматичних приводів","Ручного механічного керування","Гідравлічних пресів"],
+["Хто створив водяний годинник-клепсидру з поплавковим регулятором (III ст. до н. е.)?","Ктесібій Олександрійський","Херон Олександрійський","Архімед","Аль-Джазарі"]
+],
+T2:[
+["Як найкоротше описують синергетичний ефект у мехатроніці?","1 + 1 > 2: система має властивості, яких немає в окремих частин","1 + 1 = 2: властивості просто додаються","Сума вартостей компонентів","Зменшення маси механізму"],
+["Які чотири базові підсистеми має класична мехатронна система (лекція 2)?","Механічна, електрична/електронна, інформаційна, система керування","Гідравлічна, пневматична, електрична, механічна","Двигун, датчик, кабель, корпус","Апаратна, програмна, мережева, хмарна"],
+["Який часовий масштаб виконавчого (нижчого) рівня ієрархічного керування?","Мікросекунди — мілісекунди","Хвилини — години","Мілісекунди — секунди","Доби — тижні"],
+["Якому рівню керування належать генерація траєкторій і координація кількох осей?","Тактичному","Стратегічному","Виконавчому","Рівню ERP"],
+["Який рівень керування планує послідовність операцій і взаємодіє з ERP/MES?","Стратегічний","Тактичний","Виконавчий","Сенсорний"],
+["Що таке паралельне проєктування (Concurrent Engineering)?","Одночасне взаємопов'язане проєктування всіх підсистем","Послідовність механіка → двигуни → електроніка → програма","Проєктування лише програмного забезпечення","Копіювання готової конструкції конкурента"],
+["Яка частка проблем функціонування комплексних машин, за лекцією, пов'язана з надійністю зв'язків і з'єднань?","До 70 %","Близько 5 %","Близько 25 %","100 %"],
+["Що валідують приймальні випробування у V-моделі?","Вимоги замовника","Модульне проєктування","Кодування","Архітектурне проєктування"],
+["Який етап проєктування верифікує інтеграційне тестування у V-моделі?","Архітектурне проєктування","Визначення вимог","Кодування","Приймання замовником"],
+["Приклад методу «виключення проміжних перетворювачів» — це…","Прямий привод (direct drive) без редуктора","Мотор-редуктор в одному корпусі","Безсенсорне керування","Встановлення тахогенератора на вал"],
+["До якого методу інтеграції належить безсенсорне керування?","Розширення функцій інтелектуальних пристроїв: програма замінює «залізо»","Апаратно-конструктивне об'єднання","Виключення проміжних перетворювачів","Механічне дублювання"],
+["Що таке мехатронний модуль?","Функціонально завершений елемент, що об'єднує механічні, електричні, електронні та інформаційні компоненти","Окремий датчик положення","Будь-який редуктор","Програма керування роботом"],
+["Що таке сервопривод (лекція 2)?","Двигун + енкодер + редуктор в одному корпусі","Двигун постійного струму зі щітками","Лише датчик кута","Пневмоциліндр однобічної дії"],
+["Які приводи застосовують для надточного (нанометрового) позиціонування?","П'єзоелектричні","Двигуни постійного струму зі щітками","Пневмоциліндри","Гідромотори"],
+["На якому принципі працює резольвер?","Зміна взаємоіндукції обмоток під час повороту ротора","Переривання світлового променя диском із прорізами","Зміна опору потенціометра","Ультразвукова локація"],
+["Що вимірює тахогенератор?","Швидкість обертання: напруга на виході пропорційна швидкості","Силу контакту","Температуру обмотки","Відстань до перешкоди"],
+["Які датчики належать до датчиків зовнішнього стану?","Силомоментні, тактильні, далекоміри, технічний зір","Енкодери і резольвери","Датчики струму двигуна","Тахогенератори"],
+["Для чого переважно використовують ПЛК (PLC) у мехатроніці?","Для логіко-дискретного керування технологічними процесами","Для паралельної обробки відеопотоку","Для зберігання CAD-моделей","Для бухгалтерського обліку"],
+["Коли обирають FPGA як контролер?","Для високошвидкісної паралельної обробки сигналів","Для найпростіших задач","Для HMI-панелі оператора","Для заміни механічного редуктора"],
+["Що з'явилося в 1952 р. в еволюції архітектури керування?","ЧПК: верстат MIT з керуванням за перфострічкою","Мікропроцесор Intel 4004","Шина EtherCAT","Перший ПЛК"],
+["Що означає модель RaaS у робототехніці?","Робототехніка як послуга — оренда або підписка замість купівлі","Робот як датчик","Резервне копіювання програм робота","Ремонт роботів за гарантією"],
+["Чим колаборативні роботи (коботи) відрізняються від звичайних промислових?","Можуть працювати поруч із людьми без огороджень завдяки силомоментним датчикам і системам безпеки","Мають навантаження понад 500 кг","Працюють лише у вакуумі","Не мають контролера"],
+["Яка галузь у 2024 р. мала найбільше встановлень промислових роботів (за лекцією)?","Електроніка","Автомобільна промисловість","Харчова промисловість","Медицина"],
+["Що таке інтерфейс у мехатроніці?","Сполучний блок, що забезпечує енергетичний та інформаційний обмін між структурними елементами","Лише екран оператора","Програма для креслення","Корпус робота"]
+],
+T3:[
+["Яку форму має робоча зона декартового (портального) робота?","Прямокутний паралелепіпед","Сфера","Циліндр","Тор"],
+["Які осі має циліндричний робот?","Одна обертова і дві лінійні","Три лінійні","Дві обертові й одна лінійна","Шість обертових"],
+["Які осі має полярний (сферичний) робот?","Дві обертові й одна лінійна","Три лінійні","Одна обертова і дві лінійні","Тільки обертові"],
+["Як розшифровується SCARA?","Selective Compliance Assembly Robot Arm","Single Cartesian Axis Robot Arm","Smart Controlled Automatic Robot Assistant","Spherical Coordinate Arm Robot Assembly"],
+["Головна перевага SCARA-роботів — це…","Найкраща повторюваність, компактність і висока швидкість у горизонтальній площині","Найбільше корисне навантаження","Найбільша робоча зона","Робота без контролера"],
+["Де найчастіше застосовують дельта-роботи?","Швидке сортування й пакування легких предметів (їжа, фарма)","Важке лиття","Зварювання кузовів","Перенесення вантажів до 800 кг"],
+["Де розташовані приводи дельта-робота?","На нерухомій базі","На рухомій платформі","У кожному суглобі зап'ястя","У захваті"],
+["Який тип промислових роботів найпоширеніший?","Артикульовані (шарнірні, антропоморфні)","Декартові","Полярні","Циліндричні"],
+["За що відповідає вісь 1 шестивісного робота?","Поворот основи навколо вертикальної осі","Нахил зап'ястя","Поворот інструмента","Згинання ліктя"],
+["За що відповідають осі 4–6 шестивісного робота?","За орієнтацію інструмента (сферичне зап'ястя)","За позиціонування TCP у просторі","За переміщення по треку","За роботу схоплювача"],
+["Чим цінний хвильовий редуктор (harmonic drive) у суглобах робота?","Нульовим люфтом і точністю до 1 кутової секунди","Найнижчою ціною","Роботою без мастила","Можливістю працювати без двигуна"],
+["Що таке TCP у робототехніці?","Tool Center Point — точка центру інструмента","Transmission Control Protocol","Total Cycle Period — тривалість циклу","Torque Control Parameter"],
+["Що таке повторюваність (repeatability) робота?","Наскільки близько робот повертається до тієї самої точки під час повторних підходів","Відхилення фактичної точки від запрограмованої","Максимальна швидкість TCP","Кількість циклів до відмови"],
+["Чому точність робота зазвичай гірша за повторюваність?","Бо точність залежить від калібрування кінематичної моделі","Бо енкодери не працюють","Бо повторюваність вимірюють без навантаження","Бо точність не залежить від робота"],
+["Яке корисне навантаження має KUKA KR 300 R2700-2 (серія KR QUANTEC)?","300 кг","3 кг","30 кг","800 кг"],
+["Якою мовою програмують роботів KUKA?","KRL (KUKA Robot Language)","RAPID","G-code","Ladder Diagram"],
+["Якою мовою програмують роботів ABB?","RAPID","KRL","Python","Ladder Diagram"],
+["Яка команда KRL задає лінійний рух TCP у декартовому просторі?","LIN","PTP","CIRC","SPLINE"],
+["Що таке PTP-рух?","Точкове переміщення з інтерполяцією в просторі суглобів","Лінійний рух TCP","Круговий рух через проміжну точку","Рух за сплайном"],
+["Що потрібно задати для кругового руху CIRC?","Проміжну і кінцеву точки","Лише кінцеву точку","Три кінцеві точки","Лише швидкість"],
+["Навіщо на пульті smartPAD трипозиційний перемикач увімкнення (deadman switch)?","Для безпеки: рух дозволено лише в середньому положенні","Для перемикання мови","Для вибору інструмента","Для збереження програми"],
+["Яка система координат прив'язана до фланця 6-ї осі?","FLANGE","WORLD","BASE","ROBROOT"],
+["До чого прив'язана система координат BASE?","До деталі або робочого столу","До фланця 6-ї осі","До основи робота","До цеху загалом"],
+["Чим став ABB IRB 6 (1974)?","Першим повністю електричним роботом з мікропроцесорним керуванням","Першим дельта-роботом","Першим коботом","Першим гуманоїдом"],
+["Що таке ABB YuMi?","Дворукий колаборативний робот","Важкий робот для лиття","Дельта-робот для пакування","Контролер для роботів"],
+["З яким циклом працює контур положення сучасного контролера робота?","0,25–1 мс","1–10 с","Близько 1 хв","100–500 мс"],
+["Що задає TOOL_DATA у KUKA.Sim?","Зміщення TCP інструмента відносно фланця","Положення бази деталі","Вихідну позицію HOME","Швидкість конвеєра"],
+["Що робить команда OUT = TRUE у програмі Pick-and-Place у KUKA.Sim?","Вмикає дискретний вихід, наприклад схоплювач","Зупиняє програму","Повертає робота в HOME","Вимірює деталь"]
+],
+T4:[
+["Що розв'язує пряма задача кінематики?","За кутами суглобів знаходить положення й орієнтацію TCP","За положенням TCP знаходить кути суглобів","Знаходить моменти в суглобах","Будує траєкторію в часі"],
+["Що розв'язує обернена задача кінематики?","За бажаним положенням TCP знаходить кути суглобів","За кутами суглобів знаходить положення TCP","Обчислює масу ланок","Визначає похибку енкодера"],
+["Скільки розв'язків може мати обернена задача кінематики шестивісного робота?","До 8 або жодного","Завжди рівно один","Завжди два","Завжди безліч"],
+["Хто і коли запропонував однорідні координати?","Август Мебіус, 1827 р.","Леонард Ейлер, XVIII ст.","Жак Денавіт, 1955 р.","Річард Пол, 1981 р."],
+["Який розмір має матриця однорідного перетворення в просторі?","4 × 4","3 × 3","6 × 6","2 × 2"],
+["Що дають однорідні координати?","Об'єднання обертання і зсуву в одну матрицю","Позбавлення від тригонометрії","Збільшення точності енкодера","Заміну кватерніонів"],
+["Яка властивість множення матриць обертання важлива на практиці?","Некомутативність: порядок обертань має значення","Комутативність: порядок не важливий","Добуток завжди одинична матриця","Добуток завжди нульовий"],
+["Скільки параметрів потрібно, щоб задати положення й орієнтацію твердого тіла в просторі?","6","3","9","12"],
+["Яку перевагу мають кватерніони для опису орієнтації?","Уникають сингулярності «gimbal lock»","Мають 9 незалежних параметрів","Не потребують обчислень","Описують лише зсув"],
+["Хто і коли запропонував параметри Денавіта–Хартенберга?","Жак Денавіт і Річард Хартенберг, 1955 р.","Річард Пол, 1981 р.","Джордж Девол, 1954 р.","Август Мебіус, 1827 р."],
+["Скількома параметрами DH описують одну ланку?","4","6","3","2"],
+["Який параметр DH змінюється для обертального суглоба?","Кут суглоба θ","Довжина ланки a","Кручення ланки α","Зсув d"],
+["Який параметр DH змінюється для поступального суглоба?","Зсув d","Кут суглоба θ","Довжина ланки a","Кручення ланки α"],
+["Скільки ступенів свободи має обертова кінематична пара R?","1","2","3","0"],
+["Скільки ступенів свободи має сферична пара S?","3","1","2","6"],
+["Скільки ступенів свободи має циліндрична пара C?","2 (обертання + зсув)","1","3","4"],
+["Чим нижчі кінематичні пари відрізняються від вищих?","Поверхневим контактом і рівномірним зносом","Точковим контактом","Відсутністю руху","Тим, що бувають лише в паралельних роботах"],
+["Яка конфігурація суглобів у декартового робота?","PPP","RRR","RRP","RPP"],
+["Яка конфігурація у SCARA-робота?","RRP з паралельними осями Z","PPP","RRR","RPP"],
+["Як обчислюють координату x кінцевої точки плоского 2R-маніпулятора?","x = a₁·cosθ₁ + a₂·cos(θ₁+θ₂)","x = a₁·sinθ₁ + a₂·sin(θ₁+θ₂)","x = (a₁ + a₂)·cosθ₂","x = a₁·cosθ₁·a₂·cosθ₂"],
+["2R-маніпулятор: a₁ = 1 м, a₂ = 1 м, θ₁ = 0°, θ₂ = 90°. Де кінцева точка?","(1; 1) м","(2; 0) м","(0; 2) м","(1; 0) м"],
+["2R-маніпулятор: a₁ = 2 м, a₂ = 1,5 м. Яка найбільша досяжна відстань від основи?","3,5 м","0,5 м","2 м","3 м"],
+["Що таке сингулярність маніпулятора?","Конфігурація, у якій втрачається можливість руху в деяких напрямках (напр., повністю розігнутий лікоть)","Найшвидша конфігурація","Нульове положення всіх осей","Аварійна зупинка"],
+["Що пов'язує матриця Якобі в диференціальній кінематиці?","Швидкості суглобів і швидкість кінцевика: ṗ = J(q)·q̇","Масу і прискорення","Струм і момент двигуна","Тиск і витрату"],
+["Яка особливість кінематики паралельних маніпуляторів?","Пряма задача складніша за обернену","Обернена задача не має розв'язку","Обидві задачі тривіальні","Кінематики не мають"],
+["Коли можна застосувати аналітичний метод Піпера для оберненої задачі?","Коли три останні осі перетинаються в одній точці (сферичне зап'ястя)","Коли всі осі паралельні","Лише для дельта-роботів","Лише для декартових роботів"],
+["Як орієнтовані осі правої декартової системи за правилом правої руки?","Великий палець — X, вказівний — Y, середній — Z","Великий — Z, вказівний — X, середній — Y","Усі три осі паралельні","Великий — Y, вказівний — Z, середній — X"]
+],
+T5:[
+["Що описує член G(q) у рівнянні M(q)q̈ + C(q,q̇)q̇ + G(q) = τ?","Гравітаційні моменти","Сили Коріоліса","Інерцію ланок","Моменти двигунів"],
+["Від чого залежить матриця інерції M(q) маніпулятора?","Від конфігурації (кутів суглобів)","Лише від маси основи","Від температури","Ні від чого, вона стала"],
+["Як записують функцію Лагранжа?","L = K − P (кінетична мінус потенціальна енергія)","L = K + P","L = F · v","L = m · g · h"],
+["Як записують закон ПІД-регулятора?","τ = Kp·e + Kd·ė + Ki·∫e dt","τ = Kp·e²","τ = m·a","τ = Kd·∫e dt"],
+["Що усуває інтегральна складова ПІД-регулятора?","Статичну (усталену) похибку","Коливання","Шум датчика","Тертя"],
+["Що стається із сервоприводом, якщо коефіцієнт підсилення регулятора надто великий?","З'являються перерегулювання і коливання","Привід стає повільнішим","Тиск джерела падає","Поршень не рухається"],
+["Що таке керування «computed torque»?","ПІД-регулятор із компенсацією M(q), C(q,q̇) і G(q)","Керування без зворотного зв'язку","Ручне керування з пульта","Вимірювання моменту тензодатчиком"],
+["Чим контурне (CP) керування відрізняється від програмного (PTP)?","Кінцевик точно йде по заданій кривій із заданою швидкістю","Задаються лише кінцеві точки","Робот рухається тільки по одній осі","Не використовуються датчики"],
+["Який контур у каскадній системі керування приводом найшвидший?","Внутрішній контур струму (моменту)","Зовнішній контур положення","Контур швидкості","Контур планування завдань"],
+["Яка особливість кубічного полінома траєкторії з нульовими швидкостями на краях?","Плавний старт і стоп, але прискорення стрибає на краях","Швидкість стала весь час","Прискорення завжди нульове","Ривок (jerk) обмежений"],
+["Що таке трапецієподібний профіль швидкості (LSPB)?","Розгін → рух зі сталою швидкістю → гальмування","Постійне прискорення весь рух","Миттєвий старт і стоп","Синусоїдальні коливання"],
+["Як розподіляє напрямки гібридне керування положенням/силою (Райберт і Крейг, 1981)?","Уздовж поверхні керують положенням, по нормалі — силою","Усі напрямки — лише положенням","Усі напрямки — лише силою","Керують тільки швидкістю"],
+["Для чого призначений пристрій RCC (Remote Center Compliance)?","Пасивна пружність для вставлення валів у втулки","Вимірювання температури","Охолодження двигуна","Калібрування камери"],
+["Як визначають власну кругову частоту системи маса–пружина?","ω₀ = √(k/m)","ω₀ = k·m","ω₀ = m/k","ω₀ = √(m·k)"],
+["Який коефіцієнт демпфування β рекомендують для мехатронних систем?","Приблизно 0,5–0,8","Менше 0,1","Рівно 0","Понад 5"],
+["Чим неголономний зв'язок відрізняється від голономного?","Обмежує швидкості, але не положення (напр., диференціальний привод мобільного робота)","Залежить лише від координат","Не існує в механіці","Обмежує тільки температуру"],
+["Що спричиняє сухе (кулонівське) тертя в приводах?","Залипання і рух ривками (stick-slip)","Лінійне згасання, пропорційне швидкості","Збільшення жорсткості","Охолодження"],
+["За якою ознакою контролер робота часто виявляє зіткнення?","За зростанням струму статорів двигунів","За зміною кольору корпусу","За звуком","За тиском у шинах"],
+["Хто і коли запатентував кобот?","Едвард Колґейт і Майкл Пешкін, 1996 р.","Джордж Девол, 1954 р.","Тецуро Морі, 1969 р.","Норберт Вінер, 1948 р."]
+],
+T6:[
+["Яке рівняння описує якірне коло двигуна постійного струму?","Uₐ = Rₐ·iₐ + Lₐ·diₐ/dt + kₑ·ω","Uₐ = J·dω/dt","Uₐ = kₘ·ω²","Uₐ = Rₐ / iₐ"],
+["Як момент двигуна постійного струму пов'язаний зі струмом якоря?","M = kₘ·iₐ","M = iₐ / kₘ","M = kₘ·iₐ²","Не залежить від струму"],
+["Як обчислюють електромеханічну постійну часу ДПС?","Tₘ = J·Rₐ / k²","Tₘ = Lₐ / Rₐ","Tₘ = k / J","Tₘ = Rₐ·Lₐ"],
+["Як обчислюють електромагнітну постійну часу ДПС?","Tₑ = Lₐ / Rₐ","Tₑ = J·Rₐ / k²","Tₑ = Rₐ / Lₐ","Tₑ = k·J"],
+["Хто і коли запропонував зв'язаний граф (bond graph)?","Генрі Пейнтер, 1959–1961 рр.","Норберт Вінер, 1948 р.","Жак Денавіт, 1955 р.","Майкл Фарадей, 1821 р."],
+["Як обчислюють потужність у зв'язаному графі?","P = e · f (зусилля × потік)","P = e / f","P = e + f","P = e² · f"],
+["Що означає вузол «0» зв'язаного графа?","Спільне зусилля, сума потоків дорівнює нулю","Спільний потік, сума зусиль дорівнює нулю","Джерело енергії","Пружний елемент"],
+["Що означає вузол «1» зв'язаного графа?","Спільний потік, сума зусиль дорівнює нулю","Спільне зусилля, сума потоків дорівнює нулю","Нульова енергія","Датчик"],
+["Що моделює I-елемент зв'язаного графа?","Інерцію: масу, момент інерції, індуктивність","Опір","Пружність","Джерело напруги"],
+["Що моделює C-елемент зв'язаного графа?","Ємність або пружність: пружину, конденсатор, гідроакумулятор","Масу","В'язке тертя","Редуктор"],
+["Що моделює R-елемент зв'язаного графа?","Опір: резистор, в'язке тертя, гідравлічний дросель","Масу","Пружину","Двигун"],
+["Якими елементами зв'язаного графа подають електродвигун і редуктор?","Двигун — гіратор GY, редуктор — трансформатор TF","Двигун — TF, редуктор — GY","Обидва — R-елементи","Обидва — C-елементи"],
+["У скільки разів редуктор із передаточним числом N змінює приведену до двигуна інерцію навантаження?","У N² разів","У N разів","У √N разів","Не змінює"],
+["Яка послідовність функціонального перетворення енергії у виконавчому приводі?","Джерело → силовий перетворювач → двигун → механічна передача → робочий орган (+ датчики)","Робочий орган → двигун → джерело","Датчик → редуктор → мережа","Двигун → джерело → перетворювач"],
+["Яка особливість крокового двигуна?","Дискретне керування без датчика зворотного зв'язку, ризик втрати кроків","Обов'язковий тахогенератор","Найвищий момент серед усіх двигунів","Працює лише від змінного струму 380 В"],
+["Який двигун став стандартом для промислових роботів і CNC?","Синхронний серводвигун (PMSM/BLDC) з енкодером","Колекторний ДПС послідовного збудження","Кроковий двигун","Пневмомотор"],
+["Що визначає кількість змінних стану динамічної моделі?","Кількість незалежних накопичувачів енергії","Кількість деталей","Кількість кабелів","Кількість болтів"],
+["Що додає в модель пружність трансмісії?","Додаткові стани і можливий резонанс","Нічого не змінює","Зменшує порядок моделі","Усуває тертя"],
+["Яка пара «зусилля — потік» відповідає гідравлічному домену?","Тиск — об'ємна витрата","Сила — швидкість","Напруга — струм","Момент — кутова швидкість"],
+["Що є в зв'язаному графі джерелами Se і Sf?","Джерело зусилля (напруги, сили) і джерело потоку (струму, швидкості)","Пружина і маса","Резистор і конденсатор","Трансформатор і гіратор"]
+],
+T7:[
+["Як обчислюють теоретичну силу висування пневмоциліндра двобічної дії?","F = p · A₁, де A₁ = π·D²/4","F = p / A₁","F = p · π·D","F = p · (D − d)"],
+["Чому зусилля втягування циліндра двобічної дії менше за зусилля висування?","Зі штокової сторони площа менша на площу перерізу штока","Бо тиск при втягуванні нижчий","Через пружину","Не менше, вони однакові"],
+["Пневмоциліндр: D = 50 мм, надлишковий тиск 6 бар. Яка ідеальна сила висування?","≈ 1178 Н","≈ 118 Н","≈ 11 780 Н","≈ 300 Н"],
+["Що означає позначення розподільника «3/2»?","3 приєднання (порти) і 2 положення","3 положення і 2 порти","3 бар і 2 л/хв","3 кнопки і 2 пружини"],
+["Що означає порт 1 пневморозподільника за ISO 1219?","Живлення (подача стисненого повітря)","Вихлоп","Робочий вихід","Сигнал керування"],
+["Що робить керувальний сигнал 14 розподільника?","З'єднує порт 1 з портом 4","З'єднує порт 1 з портом 2","Перекриває живлення","Відкриває вихлоп 5"],
+["Що означає позначення 1A1 на пневмосхемі?","Виконавчий механізм (циліндр) контуру 1","Кнопку контуру 1","Блок підготовки повітря","Датчик положення"],
+["Що означає позначення 1S1 на пневмосхемі?","Елемент введення сигналу (кнопку, перемикач)","Циліндр","Розподільник, що живить циліндр","Блок підготовки"],
+["У якому напрямку креслять пневматичні схеми керування?","За потоком сигналу знизу вгору: внизу джерело, вгорі виконавчі механізми","Зверху вниз","Справа наліво","У довільному порядку"],
+["Який тиск показують манометри в пневматиці?","Надлишковий — понад атмосферний","Абсолютний","Вакуумний","Динамічний"],
+["Скільки паскалів в 1 бар?","10⁵ Па","10³ Па","10⁶ Па","10 Па"],
+["Як працює циліндр однобічної дії?","Повітря подається з одного боку, повернення — пружиною","Повітря подається з обох боків почергово","Працює без повітря","Рухається тільки вручну"],
+["Як найчастіше регулюють швидкість пневмоциліндра?","Дроселюванням витрати на випуску (на виході)","Зміною діаметра штока","Нагріванням повітря","Збільшенням маси навантаження"],
+["Чому точне позиціонування пневмоциліндра складне?","Через стисливість повітря, нелінійність витрати і тертя","Через надто велику силу","Бо повітря дуже в'язке","Бо немає розподільників"],
+["Як працює запобіжний клапан гідросистеми?","Нормально закритий; відкривається на заданому тиску і обмежує максимальний тиск","Нормально відкритий; тримає знижений тиск на виході","Пропускає потік тільки в один бік","Регулює швидкість поршня"],
+["Що робить редукційний клапан?","Нормально відкритий; підтримує на виході сталий знижений тиск","Обмежує максимальний тиск насоса","Пропускає потік лише в один бік","Перемикає напрямок руху циліндра"],
+["Що станеться, якщо насос постійної продуктивності працює на закриту систему без запобіжного клапана?","Тиск зросте аж до руйнування елементів","Насос зупиниться сам","Тиск упаде до нуля","Нічого не станеться"],
+["Як визначити швидкість поршня гідроциліндра?","v = q / A","v = q · A","v = p / A","v = F / q"],
+["Як обчислюють гідравлічну потужність потоку?","P = p · Q","P = p / Q","P = Q / A","P = F / A"],
+["Чим визначається тиск у гідросистемі з насосом постійної подачі?","Навантаженням: насос подає витрату, тиск зростає до потрібного для руху","Лише типом насоса","Кольором оливи","Довжиною шлангів"],
+["Що робить клапан послідовності?","Подає оливу до наступного споживача лише після досягнення заданого тиску","Скидає оливу в бак при будь-якому тиску","Змінює напрямок потоку","Вимірює витрату"],
+["Чому гідроциліндр D = 80 мм дає приблизно в 72 рази більшу силу, ніж пневмоциліндр D = 50 мм?","Робочий тиск гідравліки значно вищий (160 бар проти 6 бар)","Оливу не можна стиснути взагалі","Через кращі ущільнення","Через меншу масу поршня"],
+["Який модуль об'ємної пружності мають мінеральні оливи?","1,4–1,8·10⁹ Па","1,4·10⁵ Па","1,8·10³ Па","10¹² Па"],
+["Що категорично заборонено під час пошуку витоку в гідросистемі під тиском?","Шукати витік рукою","Користуватися манометром","Вимикати насос","Одягати окуляри"],
+["Для яких задач типово обирають пневматику, а не гідравліку?","Захвати, засувки, швидкі чисті операції з помірною силою","Преси і важкі маніпулятори","Утримання важкого підвішеного вантажу","Точні сервопроцеси з великим навантаженням"]
+],
+T8:[
+["Які бібліотеки компонентів є у стандартному Hopsan?","Hydraulic, Mechanic, Signal","Hydraulic, Pneumatic, Electric","Лише Hydraulic","Pneumatic, Mechanic, Signal"],
+["Що задають поля «0 :: 0.001 :: 10» на панелі Hopsan?","Час початку, крок і час завершення симуляції","Мінімальний, середній і максимальний тиск","Кількість компонентів, портів і з'єднань","Масштаб графіка"],
+["Скільки кроків розрахунку виконає Hopsan за параметрів 0 :: 0.0001 :: 10?","100 000","1000","10 000","1 000 000"],
+["Яким методом Hopsan розв'язує модель?","Методом передавальних ліній (TLM)","Методом скінченних елементів","Методом Монте-Карло","Табличною інтерполяцією"],
+["Що обчислює C-компонент у методі TLM?","Зусилля (напр., тиск) за відомим потоком","Потік за відомим зусиллям","Лише сигнали","Енергію в джоулях"],
+["До якого типу належить Hydraulic Volume?","C (ємнісний)","Q","Сигнальний","Будь-який"],
+["Чому в Hopsan не можна з'єднати два дроселі напряму?","Обидва — Q-компоненти; між ними потрібен C-компонент (об'єм)","Hopsan не підтримує два дроселі","Дроселі з'єднуються лише сигнальною лінією","Спочатку треба задати густину"],
+["Маса в Hopsan — Q-компонент. Що вона отримує на вході?","Силу","Швидкість","Положення","Прискорення"],
+["Як позначено сигнальне з'єднання в робочій області Hopsan?","Синя пунктирна лінія","Суцільна чорна лінія","Червона лінія","Зелена товста лінія"],
+["Як відкрити діалог параметрів компонента в Hopsan?","Подвійним кліком по компоненту","Правий клік → Delete","Перетягнути компонент у бібліотеку","Натиснути зелений трикутник"],
+["Як залежить витрата через турбулентний дросель від перепаду тиску?","Пропорційно √Δp","Лінійно","Пропорційно Δp²","Не залежить"],
+["Густину масла збільшили з 890 до 1200 кг/м³ за сталого Δp. Як зміниться витрата через турбулентний дросель?","Зменшиться приблизно в 0,86 раза","Зросте","Не зміниться","Змінить знак"],
+["Нерухомий об'єм V = 0,01 м³, β = 10⁹ Па, різниця витрат +0,002 м³/с. З якою швидкістю зростає тиск?","2·10⁸ Па/с","2·10⁵ Па/с","2·10¹¹ Па/с","10⁹ Па/с"],
+["Яка формула гідравлічної жорсткості циліндра з об'ємом V?","kₕ = β·A²/V","kₕ = β·V/A","kₕ = A/(β·V)","kₕ = m·g"],
+["Чому за β = 10⁷ Па поршень у моделі практичної роботи 5 коливається після зупинки подачі?","Маса і «м'яка пружина» стиснутої рідини утворюють коливальну систему","Через помилку розв'язувача","Через кавітацію","Бо розподільник перемикається"],
+["Що дає в'язке тертя B_p = 10 Н·с/м у моделі гідроциліндра з масою?","Згасання коливань","Зміну кінцевого положення поршня","Зупинку поршня","Збільшення частоти вдесятеро"],
+["У вправі 4 p_A − p_B = 15 МПа при F = 18 000 Н і A_P = 12 см². Як це обчислено?","F / A_P","P₀ − ΔP₁","Q · P₀","A₁ / A₂"],
+["Як у Hopsan порівняти результати двох запусків із різними параметрами?","Поколіннями результатів (Gen) у вікні графіка або копіями моделі","Лише вручну на папері","Потрібна окрема програма","Це неможливо"],
+["Як наближено задати повітря в гідравлічних компонентах Hopsan?","β ≈ n·p, ρ ≈ p/(R·T)","β = 1,5·10⁹ Па, ρ = 870 кг/м³","β = 0, ρ = 0","Змінити колір ліній"],
+["Яке явище не враховує турбулентний дросель під час моделювання повітря?","Критичну (звукову) течію при p₂/p₁ < 0,53","В'язкість","Інерцію маси","Тиск у баку"],
+["Який тиск має бак (Tank C) у Hopsan за замовчуванням?","10⁵ Па — атмосферний, бо тиск у Hopsan абсолютний","0 Па","6 бар","20 МПа"],
+["Що означають червоні повідомлення в Message Terminal Hopsan?","Помилки","Інформацію","Попередження","Успішне збереження"],
+["Хто розробляє Hopsan?","Кафедра гідравліки і пневматики Університету Лінчепінга (Швеція)","Компанія Festo","Компанія KUKA","MIT (США)"],
+["Чим Hydraulic Cylinder Q відрізняється від Hydraulic Cylinder C?","Не враховує стисливість камер, тому ставиться між об'ємами","Має пневматичні камери","Не має механічного порту","Працює лише із сигналами"],
+["Як записати 1 л/хв в одиницях SI, у яких працює Hopsan?","≈ 1,667·10⁻⁵ м³/с","1·10⁻³ м³/с","60 м³/с","1,667 м³/с"],
+["Який параметр задає тиск відкриття Hydraulic Pressure Relief Valve?","p_ref","Beta_e","rho","s_l"]
+],
+T9:[
+["До якого типу дроїдів належить R2-D2?","Астромеханічний дроїд: ремонт і навігація зоряних кораблів","Протокольний дроїд","Медичний дроїд","Бойовий дроїд"],
+["Скількома формами комунікації, за його власними словами, володіє C-3PO?","Понад шістьма мільйонами","Близько тисячі","Лише двома","Понад мільярдом"],
+["Хто зібрав протокольного дроїда C-3PO?","Анакін Скайвокер, ще хлопчиком на Татуїні","Люк Скайвокер","Хан Соло","Йода"],
+["Як рухається дроїд BB-8?","Котиться сферичним корпусом, а голова тримається зверху завдяки магнітам","Крокує на двох ногах","Літає на репульсорах","Їздить на гусеницях"],
+["Що отримує Люк Скайвокер після втрати правої руки в «Імперія завдає удару у відповідь»?","Кібернетичний протез, що реагує на дотик, як жива рука","Гідравлічний захват без чутливості","Механічний гак","Нічого, він залишається без руки"],
+["Чому в «Прихованій загрозі» бойові дроїди зупинилися після знищення корабля керування?","Ними керували централізовано з корабля, власної автономності вони не мали","У них закінчилося пальне","Їх вимкнули джедаї вручну","Вони перегрілися"],
+["Що таке обмежувальний болт (restraining bolt) на дроїді?","Пристрій, що блокує самостійні дії дроїда і змушує виконувати накази власника","Кріплення колеса","Запасний акумулятор","Антена зв'язку"],
+["Яку роль виконує дроїд GNK («Гонк») у світі «Зоряних війн»?","Ходяче джерело живлення — енергетичний дроїд","Пілот винищувача","Перекладач","Хірург"],
+["Який дроїд у фільмі «Бунтар Один» був перепрограмованим імперським охоронним дроїдом?","K-2SO","R2-D2","BB-8","IG-88"],
+["Чим AT-AT цікавий з погляду робототехніки?","Це велика крокуюча машина на чотирьох ногах","Він плаває під водою","Має гусеничний хід","Він літає"],
+["Хто лікував Люка Скайвокера на базі Ехо після нападу вампи?","Медичний дроїд 2-1B","C-3PO","R2-D2","K-2SO"],
+["Як R2-D2 спілкується з людьми?","Звуковими сигналами — свистом і пищанням, які перекладає C-3PO","Людською мовою","Жестами маніпуляторів","Лише світлом лампочок"],
+["Ким є Дарт Вейдер з погляду мехатроніки?","Кіборгом: людиною з протезами кінцівок і системою життєзабезпечення в броні","Повністю автономним дроїдом","Голограмою","Гуманоїдним роботом без людини всередині"],
+["Який фільм «Зоряних війн» вийшов першим, у 1977 році?","«Нова надія» (Епізод IV)","«Прихована загроза»","«Імперія завдає удару у відповідь»","«Пробудження Сили»"]
+]};
+/* Генератор практичних завдань Hopsan: 5 типів × 10 варіантів параметрів, детерміновано за номером білета */
+function rngOf(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const PI=Math.PI;
+const SCH={
+ h1:p=>`<svg viewBox="0 0 560 230" class="sch"><g class="ln"><path d="M70 170V110h70M210 110h190V85h40"/><path d="M440 140h-60v35h-40M270 175h-60v20"/></g>
+<circle cx="70" cy="190" r="20" class="el"/><path d="M70 176l-8 14h16z" class="fl"/><text x="70" y="225" class="lb">P₀ = ${p.P0} МПа</text>
+<rect x="140" y="96" width="70" height="28" rx="4" class="el"/><path d="M150 104q25 12 50 0M150 116q25 -12 50 0" class="ln2"/><text x="175" y="90" class="lb">A₁ = ${p.A1} мм²</text>
+<rect x="270" y="161" width="70" height="28" rx="4" class="el"/><path d="M280 169q25 12 50 0M280 181q25 -12 50 0" class="ln2"/><text x="305" y="210" class="lb">A₂ = ${p.A2} мм²</text>
+<path d="M198 195h24M202 201h16M206 207h8" class="ln"/><text x="210" y="225" class="lb">бак</text>
+<rect x="440" y="60" width="90" height="100" rx="3" class="el"/><rect x="470" y="62" width="8" height="96" class="ac"/><path d="M478 110h70" class="ln3"/><text x="485" y="52" class="lb">A_P = ${p.Ap} см²</text>
+<path d="M550 95l-14 -8v16z" class="ac"/><text x="520" y="185" class="lb">F = ${p.F} Н</text></svg>`,
+ h2:p=>`<svg viewBox="0 0 560 220" class="sch"><g class="ln"><path d="M110 110h70M260 110h80"/></g>
+<circle cx="80" cy="110" r="28" class="el"/><path d="M68 110h24M84 102l8 8-8 8" class="ln2"/><text x="80" y="160" class="lb">Q = ${p.Q} м³/с</text><text x="80" y="176" class="lb">до t = ${p.ts} с</text>
+<rect x="180" y="80" width="80" height="60" rx="8" class="el"/><text x="220" y="115" class="lb">V</text><text x="220" y="160" class="lb">V = ${p.V} м³</text><text x="220" y="176" class="lb">β = ${fmtE(p.beta)} Па</text>
+<rect x="340" y="70" width="110" height="80" rx="3" class="el"/><rect x="380" y="72" width="8" height="76" class="ac"/><path d="M388 110h80" class="ln3"/><text x="395" y="62" class="lb">A = ${p.A} м²</text>
+<rect x="468" y="90" width="50" height="40" rx="4" class="ac2"/><text x="493" y="115" class="lb dk">${p.m} кг</text><text x="493" y="160" class="lb">хід 1 м</text></svg>`,
+ h3:p=>`<svg viewBox="0 0 560 230" class="sch"><g class="ln"><path d="M110 100h90M300 100h90M250 130v40"/></g>
+<circle cx="80" cy="100" r="28" class="el"/><path d="M68 100h24M84 92l8 8-8 8" class="ln2"/><text x="80" y="150" class="lb">Q_вх = ${p.Qin} м³/с</text>
+<rect x="200" y="70" width="100" height="60" rx="8" class="el"/><text x="250" y="96" class="lb">V = ${p.V} м³</text><text x="250" y="114" class="lb">β = ${fmtE(p.beta)}</text>
+<circle cx="420" cy="100" r="28" class="el"/><path d="M432 100h-24M416 92l-8 8 8 8" class="ln2"/><text x="420" y="150" class="lb">Q_вих = ${p.Qout} м³/с</text>
+<rect x="225" y="170" width="50" height="34" rx="3" class="el"/><path d="M235 196l30 -20" class="ac3"/><path d="M262 172l6 4-8 2" class="ac"/><text x="400" y="192" class="lb">p_ref = ${p.pref} МПа → бак</text></svg>`,
+ p1:p=>`<svg viewBox="0 0 560 230" class="sch"><g class="ln"><path d="M70 170V145h80"/><path d="M250 105h100V75h40M250 125h140"/><path d="M200 160v22"/></g>
+<circle cx="70" cy="190" r="20" class="el"/><path d="M70 176l-8 14h16z" class="fl"/><text x="70" y="225" class="lb">${p.pg} бар надл.</text>
+<rect x="150" y="90" width="100" height="70" rx="4" class="el"/><path d="M175 100v50M225 100v50M175 150l50-50" class="ln2"/><text x="200" y="80" class="lb">розподільник 5/2</text>
+<path d="M188 186h24M192 192h16M196 198h8" class="ln"/><text x="200" y="218" class="lb">вихлоп</text>
+<rect x="390" y="55" width="110" height="80" rx="3" class="el"/><rect x="420" y="57" width="8" height="76" class="ac"/><path d="M428 95h100" class="ln3"/><text x="445" y="47" class="lb">D = ${p.D} мм, d = ${p.d} мм</text><path d="M545 95l-14 -8v16z" class="ac"/><text x="470" y="160" class="lb">хід ${p.L} мм</text></svg>`,
+ p2:p=>`<svg viewBox="0 0 560 220" class="sch"><rect x="160" y="60" width="200" height="90" rx="4" class="el"/><rect x="255" y="62" width="10" height="86" class="ac"/><path d="M265 105h150" class="ln3"/>
+<text x="205" y="110" class="lb">V</text><text x="315" y="85" class="lb">V</text><text x="260" y="50" class="lb">A = ${p.A} см², V = ${p.V} см³ кожна камера</text>
+<path d="M200 150v25M320 150v25M190 175h20M310 175h20" class="ln"/><text x="260" y="198" class="lb">камери замкнені, p = ${p.p} бар абс.</text>
+<rect x="415" y="85" width="50" height="40" rx="4" class="ac2"/><text x="440" y="110" class="lb dk">${p.m} кг</text><path d="M470 105h50" class="ln"/><path d="M528 105l-12-7v14z" class="ac"/><text x="500" y="140" class="lb">F = ${p.F} Н</text></svg>`
+};
+function fmtE(v){if(v>=1e5||v<1e-3){const e=Math.floor(Math.log10(v));const m=+(v/10**e).toFixed(2);return (m===1?'':String(m).replace('.',',')+'·')+'10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻').join('')}return String(v).replace('.',',')}
+
+const TASKS={
+h1:{kind:"Гідравліка",title:"Дроселювання двобічного гідроциліндра",story:"Сектор «Кузня». Гідроциліндр утягує важку заслінку проти сили навантаження. Його швидкість задають два турбулентні дроселі — на вході й на зливі. Розрахуйте розподіл тиску і підтвердіть розрахунок моделлю Hopsan.",
+ gen(r){let p;do{p={F:pick(r,[8000,10000,12000,14000,16000,18000,20000]),P0:pick(r,[14,16,18,20,22,25]),Ap:pick(r,[8,10,12,14,16]),A1:pick(r,[3,4,5,6]),A2:pick(r,[2,3,4,5]),Cd:pick(r,[0.62,0.67,0.7,0.75,0.8,0.86]),rho:pick(r,[850,860,870,875,890])}}while(!(p.F/(p.Ap*1e-4)/1e6/p.P0>0.45&&p.F/(p.Ap*1e-4)/1e6/p.P0<0.85&&p.A1!==p.A2));return p},
+ params:p=>[["Сила навантаження F",p.F+" Н"],["Тиск джерела P₀",p.P0+" МПа"],["Площа поршня A_P (з обох боків)",p.Ap+" см²"],["Дросель подачі A₁",p.A1+" мм²"],["Дросель зливу A₂",p.A2+" мм²"],["Коефіцієнт витрати C_d",String(p.Cd).replace('.',',')],["Густина оливи ρ",p.rho+" кг/м³"]],
+ solve(p){const dl=p.F/(p.Ap*1e-4)/1e6,rest=p.P0-dl,r2=(p.A2/p.A1)**2,d1=rest*r2/(1+r2),d2=rest-d1,Q=p.Cd*p.A1*1e-6*Math.sqrt(2*d1*1e6/p.rho);return{dl,d1,d2,Q:Q*6e4,v:Q/(p.Ap*1e-4),pA:p.P0-d1}},
+ fields:[["dl","Перепад тиску на поршні p_A − p_B","МПа","p_A − p_B = F / A_P"],["d1","Втрата тиску на дроселі подачі ΔP₁","МПа","ΔP₁ + ΔP₂ = P₀ − F/A_P; Q однакова ⇒ ΔP₁/ΔP₂ = (A₂/A₁)²"],["d2","Втрата тиску на дроселі зливу ΔP₂","МПа","ΔP₂ = (P₀ − F/A_P) − ΔP₁"],["Q","Витрата оливи Q","л/хв","Q = C_d·A₁·√(2·ΔP₁/ρ); 1 м³/с = 60 000 л/хв"],["v","Швидкість поршня v","м/с","v = Q / A_P (Q у м³/с)"]],
+ sim:["pA","Тиск у поршневій камері p_A за графіком Hopsan (усталений режим)","МПа","У Plot виберіть тиск порту 1 циліндра; візьміть значення на горизонтальній ділянці. Hopsan показує абсолютний тиск."],
+ steps:p=>[`Hydraulic: <b>Pressure Source C</b> (<code>p = ${p.P0}e6</code>) → <b>Turbulent Orifice</b> «A1» → порт 1 <b>Hydraulic Cylinder C</b>; порт 2 → <b>Turbulent Orifice</b> «A2» → <b>Tank C</b>. Перевірте чергування C–Q–C–Q–C.`,
+ `Дроселі: A1 <code>A = ${p.A1}e-6</code>, A2 <code>A = ${p.A2}e-6</code>; в обох <code>Cq = ${p.Cd}</code>, <code>rho = ${p.rho}</code>.`,
+ `Циліндр: <code>A_1 = A_2 = ${p.Ap}e-4</code> м², <code>s_l = 1</code> м; стартове положення — посередині ходу.`,
+ `Mechanic: <b>Translational Mass</b> 10 кг і <b>Force Source</b> <code>F = ${p.F}</code> Н проти руху поршня.`,
+ `Симуляція <code>0 :: 1e-4 :: 2</code>. Побудуйте тиски камер, тиски біля дроселів, витрату і швидкість.`]},
+h2:{kind:"Гідравліка",title:"Гідроциліндр з масою: стисливість і власні коливання",story:"Сектор «Підйомник». Насос подає сталу витрату в гідроциліндр, потім подачу різко зупиняють. Масло стискається, як пружина, тож навантаження коливається. Знайдіть швидкість, хід і частоту коливань.",
+ gen(r){let p;do{p={m:pick(r,[0.5,1,2,4]),A:pick(r,[0.005,0.008,0.01]),V:pick(r,[0.02,0.05,0.1]),beta:pick(r,[1e7,2e7,4e7]),Q:pick(r,[0.003,0.004,0.005,0.006]),ts:pick(r,[0.3,0.4,0.5])}}while(p.Q/p.A*p.ts>0.85);return p},
+ params:p=>[["Маса навантаження m",String(p.m).replace('.',',')+" кг"],["Площі поршня A₁ = A₂",String(p.A).replace('.',',')+" м²"],["Об'єм трубопроводу V",String(p.V).replace('.',',')+" м³"],["Модуль пружності β",fmtE(p.beta)+" Па"],["Витрата насоса Q",String(p.Q).replace('.',',')+" м³/с"],["Подача зупиняється в момент t",String(p.ts).replace('.',',')+" с"],["Хід поршня, в'язкість",'1 м; B_p = 0']],
+ solve(p){const v=p.Q/p.A,kh=p.beta*p.A*p.A/p.V;return{v,x:v*p.ts,kh,f:Math.sqrt(kh/p.m)/2/PI,amp:v*Math.sqrt(p.m/kh)*1000,fs:Math.sqrt(kh/p.m)/2/PI}},
+ fields:[["v","Швидкість поршня під час подачі v","м/с","v = Q / A"],["x","Положення поршня після зупинки подачі","м","x = v · t"],["kh","Гідравлічна жорсткість kₕ","Н/м","kₕ = β·A² / V"],["f","Власна частота коливань f","Гц","f = √(kₕ/m) / 2π"],["amp","Амплітуда коливань після зупинки","мм","a ≈ v·√(m/kₕ)"]],
+ sim:["fs","Частота коливань, виміряна на графіку Hopsan","Гц","Збільште фрагмент після зупинки подачі, виміряйте час 10 періодів T₁₀ і обчисліть f = 10/T₁₀."],
+ steps:p=>[`Signal: <b>Step</b> <code>y_0 = ${p.Q}</code>, <code>y_A = ${-p.Q}</code>, <code>t_step = ${p.ts}</code> → вхід q компонента <b>Flow Source Q</b>.`,
+ `Hydraulic: <b>Flow Source Q</b> → <b>Hydraulic Volume</b> (<code>V = ${p.V}</code>, <code>Beta_e = ${p.beta.toExponential(0)}</code>) → порт 1 <b>Hydraulic Cylinder Q</b>; порт 2 → <b>Tank C</b>.`,
+ `Циліндр Q: <code>A_1 = A_2 = ${p.A}</code>, <code>s_l = 1</code>, <code>B_p = 0</code>.`,
+ `Mechanic: <b>Translational Mass</b> <code>m = ${p.m}</code> і <b>Force Source</b> <code>F = 0</code>; <b>Position Transducer</b> → <b>Scope</b>.`,
+ `Симуляція <code>0 :: 1e-5 :: ${+(p.ts+0.5).toFixed(1)}</code>. Побудуйте положення поршня, збільште ділянку після t = ${p.ts} с.`]},
+h3:{kind:"Гідравліка",title:"Замкнений об'єм і запобіжний клапан",story:"Сектор «Резервуар». Насос нагнітає масло в трубопровід швидше, ніж споживач його відбирає. Тиск стрімко росте, доки не відкриється запобіжний клапан. Розрахуйте, коли це станеться і скільки потужності клапан перетворить на тепло.",
+ gen(r){let p;const ok=()=>{const d=p.beta/p.V*(p.Qin-p.Qout)/1e6,t=(p.pref-0.1)/d;return t>0.15&&t<4};do{p={V:pick(r,[0.005,0.01,0.02]),beta:pick(r,[0.8e9,1e9,1.2e9]),Qin:pick(r,[0.002,0.0025,0.003,0.004]),Qout:pick(r,[0.0005,0.001,0.0015]),pref:pick(r,[16,20,25,30])}}while(!ok());return p},
+ params:p=>[["Об'єм трубопроводу V",String(p.V).replace('.',',')+" м³"],["Модуль пружності β",fmtE(p.beta)+" Па"],["Подача насоса Q_вх",String(p.Qin).replace('.',',')+" м³/с"],["Відбір споживача Q_вих",String(p.Qout).replace('.',',')+" м³/с"],["Тиск відкриття клапана p_ref",p.pref+" МПа"],["Початковий тиск","0,1 МПа (1·10⁵ Па)"]],
+ solve(p){const d=p.beta/p.V*(p.Qin-p.Qout)/1e6,t=(p.pref-0.1)/d;return{d,t,qv:(p.Qin-p.Qout)*6e4,N:p.pref*1e6*(p.Qin-p.Qout)/1000,p2:0.1+d*2,ts:t}},
+ fields:[["d","Швидкість зростання тиску dp/dt до відкриття клапана","МПа/с","dp/dt = β/V · (Q_вх − Q_вих)"],["t","Момент відкриття клапана","с","t = (p_ref − p₀) / (dp/dt)"],["qv","Витрата через клапан в усталеному режимі","л/хв","Q_кл = Q_вх − Q_вих"],["N","Потужність, що розсіюється на клапані","кВт","N = p_ref · Q_кл"],["p2","Тиск через 2 с, якби клапана не було","МПа","p = p₀ + (dp/dt)·2"]],
+ sim:["ts","Момент відкриття клапана за графіком Hopsan","с","Знайдіть, коли лінійне зростання тиску переходить у горизонтальну ділянку, або коли витрата через клапан стає ненульовою."],
+ steps:p=>[`Hydraulic: <b>Flow Source Q</b> (<code>q = ${p.Qin}</code>) → <b>Hydraulic Volume Multi Port</b> (<code>V = ${p.V}</code>, <code>Beta_e = ${p.beta.toExponential(1)}</code>, стартовий тиск <code>1e5</code>).`,
+ `Другий <b>Flow Source Q</b> з <code>q = ${-p.Qout}</code> (відбір) до того самого об'єму.`,
+ `<b>Pressure Relief Valve</b> (<code>p_ref = ${p.pref}e6</code>) від об'єму до <b>Tank C</b>.`,
+ `Симуляція <code>0 :: 1e-4 :: ${Math.max(3,Math.ceil((p.pref-0.1)/(p.beta/p.V*(p.Qin-p.Qout)/1e6)*2))}</code>.`,
+ `Побудуйте тиск в об'ємі й витрату через клапан. Для пункту 5 скопіюйте модель без клапана.`]},
+p1:{kind:"Пневматика",title:"Пневмоциліндр двобічної дії (наближена модель)",story:"Сектор «Пресування». Пневмоциліндр притискає кришку форми. У Hopsan немає пневматичної бібліотеки, тож повітря моделюють гідравлічними компонентами з «повітряними» β і ρ. Розрахуйте зусилля і параметри повітря, а потім знайдіть у моделі граничне навантаження.",
+ gen(r){const D=pick(r,[25,32,40,50,63]);return{D,d:{25:10,32:12,40:16,50:20,63:20}[D],pg:pick(r,[4,5,6]),eta:pick(r,[0.85,0.9]),n:pick(r,[1,1.4]),Tc:pick(r,[15,20,25]),L:pick(r,[100,160,200])}},
+ params:p=>[["Діаметр поршня D",p.D+" мм"],["Діаметр штока d",p.d+" мм"],["Тиск живлення (надлишковий)",p.pg+" бар"],["ККД циліндра η",String(p.eta).replace('.',',')],["Показник політропи n",String(p.n).replace('.',',')],["Температура повітря",p.Tc+" °C"],["Хід / атмосфера",p.L+" мм / 1 бар абс."]],
+ solve(p){const A1=PI*(p.D/1000)**2/4,A2=PI*((p.D/1000)**2-(p.d/1000)**2)/4,pm=((p.pg+1)+1)/2*1e5;return{A1:A1*1e4,Fv:p.pg*1e5*A1*p.eta,Ft:p.pg*1e5*A2*p.eta,be:p.n*pm,rho:pm/(287*(p.Tc+273.15)),Fl:p.pg*1e5*A1}},
+ fields:[["A1","Площа поршня A₁","см²","A₁ = π·D²/4"],["Fv","Ефективна сила висування","Н","F = p·A₁·η (p — надлишковий, у Па)"],["Ft","Ефективна сила втягування","Н","F = p·π(D² − d²)/4·η"],["be","Параметр Beta_e для «повітря» в Hopsan","Па","Beta_e = n·p_ср, p_ср = (p_жив,абс + p_атм)/2"],["rho","Параметр rho для «повітря» в Hopsan","кг/м³","ρ = p_ср / (R·T), R = 287 Дж/(кг·К), T у К"]],
+ sim:["Fl","Граничне навантаження, за якого циліндр перестає висуватися (знайдено в Hopsan)","Н","Збільшуйте силу Force Source, доки поршень не зупиниться; порівняйте з (p_жив − p_атм)·A₁."],
+ steps:p=>[`Hydraulic: <b>Pressure Source C</b> <code>p = ${(p.pg+1)}e5</code> (абсолютний тиск) → <b>Turbulent Orifice</b> (подача, <code>A = 3.14e-6</code>) → порт 1 <b>Hydraulic Cylinder C</b>.`,
+ `Порт 2 циліндра → <b>Turbulent Orifice</b> (вихлоп, та сама площа) → <b>Tank C</b> <code>p = 1e5</code> (атмосфера).`,
+ `Циліндр: <code>A_1</code> і <code>A_2</code> з ваших розрахунків, <code>s_l = ${p.L/1000}</code>, мертві об'єми <code>V_1 = V_2 = 1.5e-5</code>, <code>Beta_e</code> — з пункту 4. У дроселях <code>rho</code> — з пункту 5.`,
+ `Mechanic: <b>Translational Mass</b> 2 кг і <b>Force Source</b> (навантаження проти висування).`,
+ `Симуляція <code>0 :: 1e-5 :: 1.5</code>. Змінюйте F, доки поршень не перестане висуватися.`]},
+p2:{kind:"Пневматика / гідравліка",title:"Жорсткість пневмо- і гідроприводу",story:"Сектор «Вежа». Розподільник закрито, обидві камери циліндра замкнені. На шток раптово діє сила. Порівняйте, наскільки «пружинить» повітря і наскільки олива: жорсткість, частоту і зміщення.",
+ gen(r){return{A:pick(r,[4,6,8,10]),V:pick(r,[30,50,80]),m:pick(r,[1,2,3]),p:pick(r,[5,6,7]),F:pick(r,[30,50,80])}},
+ params:p=>[["Площа поршня A (обидві камери)",p.A+" см²"],["Об'єм кожної камери V",p.V+" см³"],["Маса m",p.m+" кг"],["Тиск у камерах (абсолютний)",p.p+" бар"],["Стрибок сили F",p.F+" Н"],["β повітря / β оливи","1,4·p / 1,5·10⁹ Па"]],
+ solve(p){const A=p.A*1e-4,V=p.V*1e-6,ba=1.4*p.p*1e5,ka=2*ba*A*A/V,ko=2*1.5e9*A*A/V;return{ka,fa:Math.sqrt(ka/p.m)/2/PI,xa:p.F/ka*1000,ko:ko/1e6,fo:Math.sqrt(ko/p.m)/2/PI,fs:Math.sqrt(ka/p.m)/2/PI}},
+ fields:[["ka","Жорсткість пневмоприводу k_пов","Н/м","Дві замкнені камери — дві паралельні пружини: k = 2·β·A²/V, β_пов = 1,4·p"],["fa","Власна частота пневмоприводу f_пов","Гц","f = √(k/m) / 2π"],["xa","Зміщення штока під силою F (пневмо)","мм","x = F / k"],["ko","Жорсткість гідроприводу k_ол","МН/м","k = 2·β·A²/V, β = 1,5·10⁹ Па; 1 МН/м = 10⁶ Н/м"],["fo","Власна частота гідроприводу f_ол","Гц","f = √(k/m) / 2π"]],
+ sim:["fs","Частота коливань «повітряного» варіанта за графіком Hopsan","Гц","Виміряйте час 10 періодів коливань положення штока після стрибка сили: f = 10/T₁₀."],
+ steps:p=>[`Hydraulic: <b>Hydraulic Cylinder C</b> <code>A_1 = A_2 = ${p.A}e-4</code>, мертві об'єми <code>V_1 = V_2 = ${p.V}e-6</code>, <code>Beta_e = ${(1.4*p.p).toFixed(1)}e5</code>, <code>s_l = 0.2</code>, поршень посередині.`,
+ `Обидва порти — до <b>Hydraulic 4/3 Valve</b> із <code>x_v = 0</code> (закритий центр); P → <b>Pressure Source C</b> <code>${p.p}e5</code>, T → <b>Tank C</b>. Стартові тиски камер — <code>${p.p}e5</code>.`,
+ `Mechanic: <b>Translational Mass</b> <code>m = ${p.m}</code>, <b>Force Source</b> з сигналом <b>Step</b> 0 → ${p.F} Н у момент 0,01 с; <b>Position Transducer</b> → <b>Scope</b>.`,
+ `Симуляція <code>0 :: 1e-6 :: 0.2</code>.`,
+ `Копія моделі з <code>Beta_e = 1.5e9</code> — варіант з оливою; порівняйте зміщення і частоту.`]}
+};
+const TASK_ORDER=["h1","p1","h2","p2","h3"];
+function practicalFor(v){const key=TASK_ORDER[(v-1)%5];const r=rngOf(v*7919+17);const T=TASKS[key];const p=T.gen(r);return{key,T,p,sol:T.solve(p)}}
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='arena_mech_v1',DUR=2*3600*1000,QV=0.8,SALT='PUET-MECH-2026',PIN_HASH=fnv('puet2026');
+const LT=['А','Б','В','Г'];
+function fnv(s){let h=0x811c9dc5;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+const code=s=>fnv(SALT+s).toString(36).toUpperCase().padStart(7,'0');
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('uk-UA',{maximumFractionDigits:d});
+const num=s=>{if(s==null)return NaN;let t=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',','.');t=t.replace(/[·×x*]10\^?(-?\d+)/i,'e$1');const v=Number(t);return t===''?NaN:v};
+const topicOf=id=>TOPICS.find(t=>t.id===id);
+
+/* ---------- білет ---------- */
+function genVariant(v){const qs=[],res={};TOPICS.forEach((t,ti)=>{const r=rngOf(v*1009+ti*131+7);const ord=shuffle([...BANK[t.id].keys()],r);ord.slice(0,t.q).forEach(i=>qs.push({id:t.id+'-'+i,ans:null,bank:false,scout:[],swapped:false}));res[t.id]=ord.slice(t.q)});return{qs,res}}
+function qData(id){const [t,i]=id.split('-');return{t,i:+i,row:BANK[t][+i]}}
+function optOrder(v,id){return shuffle([0,1,2,3],rngOf(fnv(v+'|'+id)))}
+
+/* ---------- стан ---------- */
+let S=null;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1)return x}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushPresence()}
+
+/* ---------- звук ---------- */
+let AC=null,sound=true;try{sound=localStorage.getItem(KEY+'_snd')!=='0'}catch(e){}
+function tone(f,d=.12,type='sine',vol=.08,delay=0){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={ok(){[523,659,784].forEach((f,i)=>tone(f,.16,'triangle',.09,i*.08))},bad(){tone(140,.35,'sawtooth',.07);tone(110,.4,'sawtooth',.05,.1)},tick(){tone(900,.03,'square',.03)},gift(){[784,988,1175,1568].forEach((f,i)=>tone(f,.14,'triangle',.07,i*.07))},boom(){tone(70,.6,'sine',.2);tone(55,.8,'triangle',.12,.05)},fan(){[392,523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.12))}};
+function sndUi(){$('#sndWave').style.opacity=sound?1:.15;$('#sndBtn').setAttribute('aria-label',sound?'Звук увімкнено':'Звук вимкнено')}
+$('#sndBtn').onclick=()=>{sound=!sound;try{localStorage.setItem(KEY+'_snd',sound?'1':'0')}catch(e){}sndUi();if(sound)sfx.tick()};sndUi();
+
+/* ---------- службове UI ---------- */
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+function modal(title,body,btns){$('#mTitle').textContent=title;$('#mBody').innerHTML=body;const b=$('#mBtns');b.innerHTML='';btns.forEach(([l,cls,fn])=>{const x=document.createElement('button');x.type='button';x.className='btn '+(cls||'');x.textContent=l;x.onclick=()=>{$('#modal').hidden=true;fn&&fn()};b.appendChild(x)});$('#modal').hidden=false;b.lastChild?.focus()}
+
+/* ---------- карта арени ---------- */
+function arc(cx,cy,r1,r2,a1,a2){const p=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const [x1,y1]=p(r2,a1),[x2,y2]=p(r2,a2),[x3,y3]=p(r1,a2),[x4,y4]=p(r1,a1);const l=a2-a1>Math.PI?1:0;return `M${x1} ${y1}A${r2} ${r2} 0 ${l} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${l} 0 ${x4} ${y4}Z`}
+function drawMap(svg,mode){const N=30,step=2*Math.PI/N,a0=-Math.PI/2;let g=`<defs><radialGradient id="cg${mode}"><stop offset="0" stop-color="#ff6a2b" stop-opacity=".55"/><stop offset="1" stop-color="#111214" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="200" r="198" fill="#0d0e10" stroke="#34363e"/>`;
+ let k=0;TOPICS.forEach(t=>{const a1=a0+k*step+.01,a2=a0+(k+t.q)*step-.01;g+=`<path d="${arc(200,200,152,192,a1,a2)}" fill="${t.c}" opacity=".88"/>`;const am=(a1+a2)/2,tx=200+172*Math.cos(am),ty=200+172*Math.sin(am);let rot=am*180/Math.PI+90;if(rot>90&&rot<270)rot+=180;g+=`<text x="${tx}" y="${ty}" fill="#111" font-family="Oswald,Arial Narrow,sans-serif" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${rot} ${tx} ${ty})">${t.short}</text>`;k+=t.q});
+ g+=`<circle cx="200" cy="200" r="145" fill="none" stroke="#24252b" stroke-width="2"/><circle cx="200" cy="200" r="100" fill="url(#cg${mode})"/>`;
+ for(let i=0;i<N;i++){const a=a0+(i+.5)*step,x=200+122*Math.cos(a),y=200+122*Math.sin(a);g+=`<line x1="${200+62*Math.cos(a)}" y1="${200+62*Math.sin(a)}" x2="${x}" y2="${y}" stroke="#24252b" stroke-width="1.5"/>`;
+  let fill='#1a1b1f',stroke='#7d8590',sw=2,tc='#a19d94';if(mode==='live'&&S){const q=S.qs[i];if(q.ans!==null){fill=q.ans===0?'#4cc38a':'#ef4b4b';stroke=fill;tc='#111'}if(i===S.cur&&curView==='test'){stroke='#ece8df';sw=4;if(q.ans===null){fill='#ece8df';tc='#111'}}if(q.bank&&q.ans!==null){stroke='#e2b04f';sw=4}}
+  g+=`<g class="node" data-i="${i}" role="button" tabindex="${mode==='live'?0:-1}" aria-label="Питання ${i+1}"><circle cx="${x}" cy="${y}" r="11" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><text x="${x}" y="${y+.5}" fill="${tc}" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="middle">${i+1}</text></g>`}
+ const prDone=mode==='live'&&S&&S.pr.locked;g+=`<g class="node" data-i="pr" role="button" tabindex="${mode==='live'?0:-1}" aria-label="Місія Hopsan"><circle cx="200" cy="200" r="58" fill="#1a1b1f" stroke="${prDone?'#4cc38a':'#ff6a2b'}" stroke-width="4"/><path d="M200 146l6 13h-12zM200 254l-6-13h12zM146 200l13-6v12zM254 200l-13 6v-12z" fill="#e2b04f"/><text x="200" y="196" fill="#ece8df" font-family="Oswald,Arial Narrow,sans-serif" font-size="17" text-anchor="middle">МІСІЯ</text><text x="200" y="215" fill="#ff6a2b" font-family="Oswald,Arial Narrow,sans-serif" font-size="15" text-anchor="middle">HOPSAN</text></g>`;
+ svg.innerHTML=g}
+drawMap($('#heroArt'),'hero');
+$('#secGrid').innerHTML=TOPICS.map(t=>`<div class="sec" style="border-color:${t.c}"><b>${t.name}</b><span>${t.q} питання у білеті · ${BANK[t.id].length} у банку</span></div>`).join('');
+
+/* ---------- реєстрація та жеребкування ---------- */
+$('#regForm').addEventListener('submit',e=>{e.preventDefault();const sur=$('#fSur').value.trim(),nm=$('#fName').value.trim(),gr=$('#fGroup').value.trim(),tk=$('#fTicket').value.trim();
+ const err=m=>{$('#regErr').textContent=m};if(!sur||!nm||!gr)return err('Заповніть прізвище, ім\'я та групу.');if(!$('#fAgree').checked)return err('Підтвердьте, що ознайомилися з правилами.');
+ let v;if(tk){v=parseInt(tk,10);if(!(v>=1&&v<=50))return err('Номер білета — ціле число від 1 до 50.')}else{const a=new Uint32Array(1);crypto.getRandomValues(a);v=1+a[0]%50}
+ const g=genVariant(v);S={v:1,sid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),sur,name:nm,group:gr,variant:v,start:null,end:null,qs:g.qs,res:g.res,cur:0,gifts:{scout:2,swap:1,bank:3},armed:false,streak:0,best:0,earned:0,pr:{vals:{},hints:{},locked:false,hmf:'',img:''},tabs:0,done:false};save();spin()});
+function spin(){$('#drawOvl').hidden=false;$('#drawWho').textContent=`${S.sur} ${S.name}, група ${S.group}`;$('#startBtn').hidden=true;$('#drawMsg').textContent='Барабан обертається…';const d=$('#drumNum');let n=0,delay=40;const total=28+S.variant%7;
+ const go=()=>{n++;d.textContent=n>=total?S.variant:1+Math.floor(Math.random()*50);sfx.tick();if(n<total){delay*=1.09;setTimeout(go,delay)}else{sfx.boom();$('#drawTitle').textContent='Білет №'+S.variant;$('#drawMsg').textContent=`Місія: ${practicalFor(S.variant).T.title}. Таймер стартує після натискання кнопки.`;$('#startBtn').hidden=false;$('#startBtn').focus()}};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){n=total-1}go()}
+$('#startBtn').onclick=()=>{S.start=Date.now();save();$('#drawOvl').hidden=true;sfx.fan();enterArena()};
+
+/* ---------- арена ---------- */
+let curView='test',timerI=null;
+function enterArena(){$('#entry').hidden=true;$('#final').hidden=true;$('#arena').hidden=false;$('#hud').hidden=false;$('#hName').textContent=S.sur+' '+S.name[0]+'.';$('#hVar').textContent='№'+S.variant;$('#hLive').hidden=!liveOn;setView('test');tickTimer();clearInterval(timerI);timerI=setInterval(tickTimer,1000);updHud()}
+function tickTimer(){if(!S||!S.start||S.done)return;const rem=S.start+DUR-Date.now();if(rem<=0){finish(true);return}const s=Math.ceil(rem/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sc=s%60;$('#tmrTxt').textContent=`${h}:${String(m).padStart(2,'0')}:${String(sc).padStart(2,'0')}`;$('#tmrArc').style.strokeDashoffset=119.4*(1-rem/DUR);const w=rem<10*60*1000;$('#tmr').classList.toggle('warn',w);$('#tmrArc').style.stroke=w?'#ef4b4b':rem<30*60*1000?'#ff6a2b':'#e2b04f';if(s===15*60)toast('До закриття арени 15 хвилин!');if(s===5*60)toast('Лишилося 5 хвилин. Зафіксуйте місію Hopsan!')}
+function setView(v){curView=v;$('#tabTest').setAttribute('aria-selected',v==='test');$('#tabPr').setAttribute('aria-selected',v==='pr');$('#viewTest').hidden=v!=='test';$('#viewPr').hidden=v!=='pr';if(v==='test')renderQ();else renderPr();pushPresence()}
+$('#tabTest').onclick=()=>setView('test');$('#tabPr').onclick=()=>setView('pr');
+$('#arenaMap').addEventListener('click',e=>{const n=e.target.closest('.node');if(!n)return;if(n.dataset.i==='pr')setView('pr');else{S.cur=+n.dataset.i;S.armed=false;save();renderQ()}});
+$('#arenaMap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const n=e.target.closest('.node');if(n){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
+
+function testScore(qs){let s=0,ok=0,bw=0,bl=0;qs.forEach(q=>{if(q.ans===null)return;if(q.ans===0){ok++;s+=QV;if(q.bank){s+=QV;bw++}}else if(q.bank){s-=QV;bl++}});return{s:Math.max(0,Math.min(24,s)),ok,bw,bl}}
+function prScore(v,pr){const P=practicalFor(v);const out=[];let s=0;P.T.fields.forEach(([k,l,u])=>{const x=num(pr.vals[k]),ref=P.sol[k],ok=isFinite(x)&&Math.abs(x-ref)<=Math.abs(ref)*0.03,pt=ok?(pr.hints[k]?1.5:2):0;s+=pt;out.push({k,l,u,x:pr.vals[k]??'',ok,pt})});
+ const [sk,sl,su]=P.T.sim,tol=P.key==='p1'?0.15:P.key==='h1'?0.08:0.1,sx=num(pr.vals[sk]),sref=P.sol[sk],sok=isFinite(sx)&&Math.abs(sx-sref)<=Math.abs(sref)*tol,spt=sok?(pr.hints[sk]?1.5:2):0;s+=spt;out.push({k:sk,l:sl,u:su,x:pr.vals[sk]??'',ok:sok,pt:spt,sim:1});
+ const fh=pr.hmf?2:0,fi=pr.img?2:0;s+=fh+fi;return{s,out,fh,fi}}
+function updHud(){if(!S)return;const t=testScore(S.qs).s,p=S.pr.locked?prScore(S.variant,S.pr).s:0;$('#hScore').textContent=fmt(t+p);$('#hStreak').textContent=S.streak;$('#nScout').textContent=S.gifts.scout;$('#nSwap').textContent=S.gifts.swap;$('#nBank').textContent=S.gifts.bank}
+
+function renderQ(){const q=S.qs[S.cur],{t,row}=qData(q.id),T=topicOf(t),ord=optOrder(S.variant,q.id);
+ $('#qSec').textContent=T.name;$('#qSec').style.background=T.c;$('#qNo').textContent=`Питання ${S.cur+1} з 30${q.swapped?' · обмінене':''}`;
+ $('#qVal').textContent=q.ans===null?(S.armed?'Ставка: ±1,6 бала':'Вартість: 0,8 бала'):(q.ans===0?(q.bank?'+1,6 бала':'+0,8 бала'):(q.bank?'−0,8 бала':'0 балів'));
+ $('#qText').textContent=row[0];
+ $('#qOpts').innerHTML=ord.map((o,j)=>{let cls='opt';if(q.scout.includes(o))cls+=' gone';if(q.ans===o)cls+=o===0?' ok':' bad';return `<button type="button" class="${cls}" data-o="${o}" ${q.ans!==null||q.scout.includes(o)?'disabled':''}><span class="lt">${LT[j]}</span><span>${esc(row[1+o])}</span></button>`}).join('');
+ const open=q.ans===null;$('#gScout').disabled=!open||!S.gifts.scout||q.scout.length>0;$('#gSwap').disabled=!open||!S.gifts.swap||q.swapped||!S.res[t].length;$('#gBank').disabled=!open||(!S.gifts.bank&&!S.armed);$('#gBank').setAttribute('aria-pressed',S.armed&&open);
+ drawMap($('#arenaMap'),'live');renderBars();updHud()}
+function renderBars(){$('#secBars').innerHTML=TOPICS.map(T=>{const qs=S.qs.filter(q=>q.id.startsWith(T.id+'-')),ok=qs.filter(q=>q.ans===0).length,bad=qs.filter(q=>q.ans!==null&&q.ans!==0).length;return `<div class="bar"><span>${T.short}</span><span class="tr"><i style="width:${ok/T.q*100}%;background:${T.c}"></i><i style="width:${bad/T.q*100}%;background:#3a1414"></i></span><span>${ok}/${T.q}</span></div>`}).join('')}
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||S.done)return;const q=S.qs[S.cur];if(q.ans!==null)return;const o=+b.dataset.o;q.ans=o;if(S.armed){q.bank=true;S.gifts.bank--;S.armed=false}
+ const fx=$('#fx');fx.classList.remove('on');void fx.offsetWidth;
+ if(o===0){S.streak++;S.best=Math.max(S.best,S.streak);sfx.ok();fx.textContent=q.bank?'+1,6 ВА-БАНК!':S.streak>=3?`СЕРІЯ ×${S.streak}`:'+0,8';fx.style.color=q.bank?'#e2b04f':'#4cc38a';if(S.streak%5===0){S.gifts.scout++;S.earned++;setTimeout(()=>{sfx.gift();toast(`Серія ${S.streak}! Спонсори надіслали дар: +1 Розвідка`)},700)}}
+ else{S.streak=0;sfx.bad();fx.textContent=q.bank?'−0,8 ВА-БАНК':'ПРОМАХ';fx.style.color='#ef4b4b'}
+ fx.classList.add('on');save();renderQ();if(S.qs.every(x=>x.ans!==null))setTimeout(()=>{toast('Усі 30 питань пройдено! Час для місії Hopsan.')},900);else setTimeout(()=>{if(curView==='test'&&S.qs[S.cur]===q)goNext()},1300)});
+function goNext(){for(let k=1;k<=30;k++){const i=(S.cur+k)%30;if(S.qs[i].ans===null){S.cur=i;break}}S.armed=false;save();renderQ()}
+$('#nextQ').onclick=()=>{S.cur=(S.cur+1)%30;S.armed=false;save();renderQ()};$('#prevQ').onclick=()=>{S.cur=(S.cur+29)%30;S.armed=false;save();renderQ()};
+$('#gScout').onclick=()=>{const q=S.qs[S.cur];if(q.ans!==null||!S.gifts.scout||q.scout.length)return;const r=rngOf(Date.now()&0xffffff);q.scout=shuffle([1,2,3],r).slice(0,2);S.gifts.scout--;sfx.gift();save();renderQ()};
+$('#gSwap').onclick=()=>{const q=S.qs[S.cur],{t}=qData(q.id);if(q.ans!==null||!S.gifts.swap||q.swapped||!S.res[t].length)return;const ni=S.res[t].shift();q.id=t+'-'+ni;q.swapped=true;q.scout=[];S.gifts.swap--;sfx.gift();save();renderQ()};
+$('#gBank').onclick=()=>{const q=S.qs[S.cur];if(q.ans!==null)return;if(!S.armed&&!S.gifts.bank)return;S.armed=!S.armed;if(S.armed){tone(330,.2,'sawtooth',.06);toast('Ва-банк! Правильно: +1,6 бала. Хибно: −0,8 бала.')}renderQ()};
+document.addEventListener('keydown',e=>{if(!S||S.done||curView!=='test'||$('#arena').hidden||!$('#modal').hidden)return;if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;const i='1234'.indexOf(e.key);if(i>=0){$$('#qOpts .opt')[i]?.click()}else if(e.key==='ArrowRight')$('#nextQ').click();else if(e.key==='ArrowLeft')$('#prevQ').click()});
+
+/* ---------- місія Hopsan ---------- */
+let imgURL='';
+function renderPr(){const P=practicalFor(S.variant),T=P.T,pr=S.pr,L=pr.locked,sc=L?prScore(S.variant,pr):null;
+ const row=([k,l,u,h],sim)=>{const r=sc?.out.find(o=>o.k===k);return `<div class="arow${sim?' sim':''}${r?(r.ok?' ok':' bad'):''}"><label for="a_${k}">${esc(l)}<small>${sim?'вимірювання в Hopsan · ':''}одиниці: ${esc(u)}</small></label><input id="a_${k}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(pr.vals[k]??'')}" ${L?'disabled':''}><button class="hint" type="button" data-h="${k}" ${pr.hints[k]||L?'disabled':''}>${pr.hints[k]?'підказку взято':'Підказка −0,5'}</button>${pr.hints[k]?`<div class="hx">${esc(h)}</div>`:''}${r?`<div class="res">${r.ok?`<span style="color:var(--ok)">✓ Влучно: +${fmt(r.pt)} б.</span>`:'<span style="color:var(--bad)">✗ Мимо: 0 б.</span>'}</div>`:''}</div>`};
+ $('#viewPr').innerHTML=`<div class="misHead"><span class="k">${esc(T.kind)} · білет №${S.variant} · до 16 балів</span><h2>${esc(T.title)}</h2><p>${esc(T.story)}</p></div>
+ <div class="mgrid"><div class="box"><h3>Схема системи</h3>${SCH[P.key](P.p)}<p style="font-size:13px;color:var(--mute);margin:8px 0 0">Спрощена схема з умовними позначеннями. Втратами в трубопроводах і тиском зливу в розрахунках нехтуйте, якщо не сказано інше.</p></div>
+ <div class="box"><h3>Вихідні дані</h3><table class="ptab"><tbody>${T.params(P.p).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="box"><details open><summary style="cursor:pointer;font-family:Oswald;font-size:19px;min-height:32px">Побудова моделі в Hopsan</summary><ol class="steps" style="margin-top:10px">${T.steps(P.p).map(s=>`<li>${s}</li>`).join('')}</ol><p style="font-size:13px;color:var(--mute)">Назви компонентів можуть дещо відрізнятися у вашій версії Hopsan — шукайте через поле Filter. Пам'ятайте: C-компонент з'єднується лише з Q-компонентом.</p></details></div>
+ <div class="box"><h3>Відповіді (розрахунок — по 2 бали, допуск ±3 %)</h3><div class="ans">${T.fields.map(f=>row(f)).join('')}${row(T.sim,1)}</div>
+ <h3 style="margin-top:16px">Докази (по 2 бали)</h3><div class="files">
+ <label class="drop">Файл моделі Hopsan (.hmf)<input type="file" id="fHmf" accept=".hmf" ${L?'disabled':''}><span id="hmfName" style="color:${pr.hmf?'var(--ok)':'var(--mute)'}">${pr.hmf?'✓ '+esc(pr.hmf):'файл не додано'}</span></label>
+ <label class="drop">Знімок екрана моделі з графіком<input type="file" id="fImg" accept="image/*" ${L?'disabled':''}><span id="imgName" style="color:${pr.img?'var(--ok)':'var(--mute)'}">${pr.img?'✓ '+esc(pr.img):'знімок не додано'}</span>${imgURL?`<img src="${imgURL}" alt="Ваш знімок моделі">`:''}</label></div>
+ <p style="font-size:13px;color:var(--mute)">Файли залишаються на цьому комп'ютері: середовище фіксує лише їхні назви. Викладач перевіряє модель і знімок під час захисту.</p>
+ <div class="mrow">${L?`<span class="disp" style="font-size:24px;color:var(--gold)">Місію зафіксовано: ${fmt(sc.s)} / 16</span>`:'<button class="btn hot" id="lockPr" type="button">Зафіксувати місію</button>'}</div></div>`;
+ $$('#viewPr input[data-k]').forEach(i=>i.addEventListener('input',()=>{S.pr.vals[i.dataset.k]=i.value;save()}));
+ $$('#viewPr .hint').forEach(b=>b.onclick=()=>modal('Взяти підказку?','<p>Підказка покаже формулу, але цей пункт принесе максимум 1,5 бала замість 2.</p>',[['Ні','',null],['Взяти','gold',()=>{S.pr.hints[b.dataset.h]=true;save();sfx.gift();renderPr()}]]));
+ const fh=$('#fHmf');if(fh)fh.onchange=()=>{const f=fh.files[0];if(!f)return;if(!/\.hmf$/i.test(f.name)){toast('Потрібен файл моделі Hopsan з розширенням .hmf');fh.value='';return}S.pr.hmf=f.name;save();renderPr()};
+ const fi=$('#fImg');if(fi)fi.onchange=()=>{const f=fi.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Потрібне зображення (PNG, JPG)');return}S.pr.img=f.name;if(imgURL)URL.revokeObjectURL(imgURL);imgURL=URL.createObjectURL(f);save();renderPr()};
+ const lb=$('#lockPr');if(lb)lb.onclick=()=>{const empty=[...T.fields,T.sim].filter(f=>!String(S.pr.vals[f[0]]??'').trim()).length;modal('Зафіксувати місію?',`<p>Після фіксації відповіді змінити не можна.${empty?` Незаповнених полів: <b>${empty}</b>.`:''}</p>`,[['Ще перевірю','',null],['Фіксую','hot',()=>{S.pr.locked=true;save();const s=prScore(S.variant,S.pr).s;s>=12?sfx.fan():sfx.boom();toast(`Місію зафіксовано: ${fmt(s)} з 16 балів`);renderPr();updHud()}]])};
+ drawMap($('#arenaMap'),'live');updHud()}
+
+/* ---------- завершення ---------- */
+$('#tabFin').onclick=()=>{const left=S.qs.filter(q=>q.ans===null).length;modal('Завершити Ігри?',`<p>${left?`Без відповіді: <b>${left}</b> питань. `:''}${S.pr.locked?'':'Місію Hopsan не зафіксовано — її буде зараховано з поточними відповідями. '}Після завершення повернутися на арену неможливо.</p>`,[['Повернутися','',null],['Завершити','hot',()=>finish(false)]])};
+function finish(auto){if(S.done)return;S.end=Math.min(Date.now(),S.start+DUR);S.pr.locked=true;S.done=true;S.auto=auto;save();pushSheet(true);clearInterval(timerI);$('#modal').hidden=true;sfx.fan();if(auto)toast('Час вийшов. Арену закрито.');renderFinal()}
+function grade(t){return t>=36?['відмінно',5]:t>=30?['добре',4]:t>=24?['задовільно',3]:['незадовільно',2]}
+function rank(t){return t>=36?'Переможець Ігор':t>=30?'Ветеран арени':t>=24?'Стратег':t>=12?'Боєць':'Новачок арени'}
+function encode(S){return{Q:S.qs.map(q=>q.id).join('.'),A:S.qs.map(q=>(q.ans===null?'-':q.ans)+(q.bank?'v':'')+(q.scout.length?'h':'')).join('.'),P:[...practicalFor(S.variant).T.fields.map(f=>f[0]),practicalFor(S.variant).T.sim[0]].map(k=>String(S.pr.vals[k]??'').replace(/[;|]/g,'')+(S.pr.hints[k]?'^':'')).join(';'),F:(S.pr.hmf?1:0)+''+(S.pr.img?1:0)}}
+function calc(S){const t=testScore(S.qs),p=prScore(S.variant,S.pr);return{t,p,total:Math.round((t.s+p.s)*10)/10}}
+function dt(ms){return new Date(ms).toLocaleString('uk-UA',{dateStyle:'short',timeStyle:'medium'})}
+function report(S){const c=calc(S),e=encode(S),g=grade(c.total),dur=Math.round((S.end-S.start)/60000);const core=[`ПІБ: ${S.sur} ${S.name}`,`Група: ${S.group}`,`Білет: ${S.variant}`,`Тест: ${fmt(c.t.s)}/24 (правильно ${c.t.ok}/30; ва-банк +${c.t.bw}/−${c.t.bl})`,`Практика: ${fmt(c.p.s)}/16`,`Разом: ${fmt(c.total)}/40 — ${g[0]}`,`Q=${e.Q}`,`A=${e.A}`,`P=${e.P}`,`F=${e.F}`,`Вкладки: ${S.tabs}`];
+ return ['АРЕНА МЕХАТРОНІКИ — ПРОТОКОЛ ЕКЗАМЕНУ','Основи мехатроніки та робототехніки, промислові роботи','Полтавський фаховий коледж ПУЕТ',`Старт: ${dt(S.start)} · Фініш: ${dt(S.end)} · ${dur} хв${S.auto?' (час вичерпано)':''}`,...core,`Код: ${code(core.join('\n'))}`].join('\n')}
+function renderFinal(){$('#arena').hidden=true;$('#entry').hidden=true;$('#drawOvl').hidden=true;$('#hud').hidden=false;$('#hName').textContent=S.sur+' '+S.name[0]+'.';$('#hVar').textContent='№'+S.variant;
+ const c=calc(S),g=grade(c.total),dur=Math.round((S.end-S.start)/60000),T=practicalFor(S.variant).T;$('#hScore').textContent=fmt(c.total);$('#tmrTxt').textContent='фініш';
+ const badges=[];if(S.best>=10)badges.push('Без промаху: серія '+S.best);if(c.t.bw>=2)badges.push('Ризикова голова: '+c.t.bw+' ва-банки');if(S.gifts.scout+S.gifts.swap>=3+S.earned&&S.gifts.bank===3)badges.push('Без допомоги спонсорів');if(c.p.s>=14)badges.push('Інженер Hopsan');if(dur<=60)badges.push('Швидкий фініш');if(c.t.ok===30)badges.push('Ідеальний тест');
+ const A=Math.PI*c.total/40,gx=160-130*Math.cos(A),gy=170-130*Math.sin(A);
+ $('#final').innerHTML=`<section class="fHero"><svg class="gauge" viewBox="0 0 320 200" role="img" aria-label="Підсумок ${fmt(c.total)} з 40"><path d="M30 170A130 130 0 0 1 290 170" stroke="#24252b" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M30 170A130 130 0 0 1 ${gx.toFixed(1)} ${gy.toFixed(1)}" stroke="${c.total>=24?'#e2b04f':'#ef4b4b'}" stroke-width="22" fill="none" stroke-linecap="round"/><text x="160" y="150" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-size="64" fill="#ece8df">${fmt(c.total)}</text><text x="160" y="186" text-anchor="middle" font-size="16" fill="#a19d94">з 40 балів</text></svg>
+ <div><span style="color:var(--gold);font-family:Oswald">${esc(rank(c.total))}</span><h1>${esc(S.sur)} ${esc(S.name)}</h1><p style="color:#cfc9bd;margin:6px 0 0">Група ${esc(S.group)} · білет №${S.variant} · оцінка: <b style="color:var(--ink)">${g[0]} (${g[1]})</b></p>
+ <div class="kpis"><div class="kpi"><b>${fmt(c.t.s)}<small style="font-size:16px;color:var(--mute)">/24</small></b><span>тест · ${c.t.ok} з 30 правильно</span></div><div class="kpi"><b>${fmt(c.p.s)}<small style="font-size:16px;color:var(--mute)">/16</small></b><span>місія Hopsan</span></div><div class="kpi"><b>${dur}</b><span>хвилин на арені${S.auto?' (вичерпано)':''}</span></div></div>
+ <div class="badges">${badges.map(b=>`<span class="badge">${esc(b)}</span>`).join('')||'<span style="color:var(--mute);font-size:14px">Нагород цього разу немає</span>'}</div></div></section>
+ <div class="fgrid"><div class="box"><h3>Сектори арени</h3><div class="bars">${TOPICS.map(Tp=>{const qs=S.qs.filter(q=>q.id.startsWith(Tp.id+'-')),ok=qs.filter(q=>q.ans===0).length;return `<div class="bar" style="grid-template-columns:170px minmax(0,1fr) 44px"><span>${Tp.name}</span><span class="tr"><i style="width:${ok/Tp.q*100}%;background:${Tp.c}"></i></span><span>${ok}/${Tp.q}</span></div>`}).join('')}</div>
+ <p style="font-size:13px;color:var(--mute)">Ва-банк: виграно ${c.t.bw}, програно ${c.t.bl}. Найдовша серія: ${S.best}. Перемикань вкладок: ${S.tabs}.</p></div>
+ <div class="box"><h3>Місія: ${esc(T.title)}</h3><table class="rtab"><thead><tr><th>Пункт</th><th>Відповідь</th><th>Бали</th></tr></thead><tbody>${c.p.out.map(o=>`<tr><td>${esc(o.l)}${o.sim?' (Hopsan)':''}</td><td>${esc(o.x||'—')} ${esc(o.u)}</td><td style="color:${o.ok?'var(--ok)':'var(--bad)'}">${fmt(o.pt)}</td></tr>`).join('')}<tr><td>Файл моделі .hmf</td><td>${esc(S.pr.hmf||'—')}</td><td>${c.p.fh}</td></tr><tr><td>Знімок екрана</td><td>${esc(S.pr.img||'—')}</td><td>${c.p.fi}</td></tr></tbody></table></div></div>
+ <div class="box" style="margin-top:16px"><h3>Протокол для викладача</h3><p style="font-size:14px;color:var(--mute);margin-top:0">Скопіюйте протокол і надішліть викладачу (або покажіть цей екран). Код унизу захищає протокол від редагування.</p><textarea class="rep" id="repTxt" readonly>${esc(report(S))}</textarea><div class="mrow"><button class="btn gold" id="copyRep" type="button">Копіювати протокол</button></div></div>`;
+ $('#final').hidden=false;$('#copyRep').onclick=async()=>{try{await navigator.clipboard.writeText($('#repTxt').value);toast('Протокол скопійовано')}catch(e){$('#repTxt').select();toast('Виділено — натисніть Ctrl+C')}};scrollTo(0,0)}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.start&&!S.done){S.tabs++;save()}else if(!document.hidden&&S&&S.start&&!S.done&&S.tabs){toast(`Вихід з арени зафіксовано (${S.tabs}). Це буде в протоколі.`)}});
+
+/* ---------- панель викладача ---------- */
+let teachOk=false;
+$('#teachBtn').onclick=()=>{$('#teachOvl').hidden=false;teachOk?teachMain():teachPin()};
+$('#teachOvl').addEventListener('click',e=>{if(e.target.id==='teachOvl')$('#teachOvl').hidden=true});
+function teachPin(){$('#teach').innerHTML=`<h3>Панель викладача</h3><p style="color:var(--mute)">Введіть PIN викладача.</p><form id="pinF" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pinI" autocomplete="off" aria-label="PIN"><button class="btn gold">Увійти</button><button class="btn" type="button" id="tClose">Закрити</button></form><p class="err" id="pinE"></p>`;
+ $('#pinI').focus();$('#tClose').onclick=()=>$('#teachOvl').hidden=true;$('#pinF').onsubmit=e=>{e.preventDefault();if(fnv($('#pinI').value)===PIN_HASH){teachOk=true;if(location.hash==='#tablo')openBoard();else teachMain()}else $('#pinE').textContent='Невірний PIN'}}
+function teachMain(){$('#teach').innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3>Панель викладача</h3><button class="btn" type="button" id="tClose">Закрити</button></div>
+ <div class="mrow" style="justify-content:flex-start"><button class="btn hot" id="tBoard" type="button">Відкрити табло арени</button></div>
+ <h3 style="font-size:18px;margin-top:14px">Перевірка протоколу</h3><textarea id="vTxt" class="rep" style="min-height:120px" placeholder="Вставте протокол студента"></textarea><div class="mrow"><button class="btn gold" id="vBtn" type="button">Перевірити</button></div><div id="vOut"></div>
+ <h3 style="font-size:18px;margin-top:14px">Ключі білета</h3><label>Білет <select id="kSel">${Array.from({length:50},(_,i)=>`<option>${i+1}</option>`).join('')}</select></label><div id="kOut"></div>
+ <h3 style="font-size:18px;margin-top:14px">Цей комп'ютер</h3><p style="font-size:14px;color:var(--mute)">${S?`Зараз: ${esc(S.sur)} ${esc(S.name)}, білет №${S.variant}, ${S.done?'завершено':S.start?'триває':'не розпочато'}.`:'Активного екзамену немає.'}</p><button class="btn" id="tReset" type="button" style="border-color:var(--bad);color:var(--bad)">Скинути екзамен для нового учасника</button>`;
+ $('#tClose').onclick=()=>$('#teachOvl').hidden=true;$('#tBoard').onclick=openBoard;$('#kSel').onchange=keys;keys();$('#vBtn').onclick=verify;
+ $('#tReset').onclick=()=>modal('Скинути екзамен?','<p>Поточний результат на цьому комп\'ютері буде видалено. Спершу переконайтеся, що протокол збережено.</p>',[['Скасувати','',null],['Скинути','hot',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}]])}
+function keys(){const v=+$('#kSel').value,g=genVariant(v),P=practicalFor(v);let h=`<table class="rtab"><thead><tr><th>№</th><th>Питання</th><th>Правильна відповідь</th><th>Літера</th></tr></thead><tbody>`;g.qs.forEach((q,i)=>{const {row}=qData(q.id),ord=optOrder(v,q.id);h+=`<tr><td>${i+1}</td><td>${esc(row[0])}</td><td>${esc(row[1])}</td><td>${LT[ord.indexOf(0)]}</td></tr>`});h+='</tbody></table>';
+ h+=`<p style="font-size:13px;color:var(--mute)">Якщо студент використав «Обмін», питання береться з резерву того самого сектора; перевіряйте за протоколом.</p><h3 style="font-size:17px">Місія: ${esc(P.T.title)}</h3><table class="rtab"><tbody>${[...P.T.fields,P.T.sim].map(([k,l,u])=>`<tr><td>${esc(l)}</td><td><b>${fmt(P.sol[k],k==='be'||k==='ka'||k==='kh'?0:3)}</b> ${esc(u)}</td></tr>`).join('')}</tbody></table>`;$('#kOut').innerHTML=h}
+function parseProtocol(t){const get=k=>{const m=t.match(new RegExp('^\\s*'+k+'(.*)$','m'));return m?m[1].trim():null};
+ const lines=t.split('\n').map(s=>s.trim()),i0=lines.findIndex(l=>l.startsWith('ПІБ:')),ic=lines.findIndex(l=>l.startsWith('Код:'));if(i0<0||ic<0)throw 0;const core=lines.slice(i0,ic).join('\n'),okCode=code(core)===lines[ic].slice(4).trim();
+ const v=+get('Білет:'),Q=get('Q=').split('.'),A=get('A=').split('.'),Pv=get('P=').split(';'),F=get('F=')||'00',P=practicalFor(v),ks=[...P.T.fields.map(f=>f[0]),P.T.sim[0]];
+ const qs=Q.map((id,i)=>{const a=A[i]||'-';return{id,ans:a[0]==='-'?null:+a[0],bank:a.includes('v'),scout:a.includes('h')?[1]:[]}}),pr={vals:{},hints:{},hmf:F[0]==='1'?'1':'',img:F[1]==='1'?'1':''};ks.forEach((k,i)=>{let x=Pv[i]||'';if(x.endsWith('^')){pr.hints[k]=true;x=x.slice(0,-1)}pr.vals[k]=x});
+ const tsc=testScore(qs),ts=tsc.s,ps=prScore(v,pr).s,tot=Math.round((ts+ps)*10)/10,pib=(get('ПІБ:')||'').split(/\s+/);
+ return{okCode,v,ts,ps,tot,claimed:get('Разом:')||'',sur:pib[0]||'',nm:pib.slice(1).join(' '),gr:get('Група:')||'',n:qs.filter(q=>q.ans!==null).length,ok:tsc.ok,tabs:parseInt(get('Вкладки:'))||0,time:/час вичерпано/.test(t)}}
+function verify(){const out=$('#vOut');try{const r=parseProtocol($('#vTxt').value);
+  out.innerHTML=`<p style="font-size:16px">${r.okCode?'<b style="color:var(--ok)">✓ Код збігається — протокол не змінювали.</b>':'<b style="color:var(--bad)">✗ Код не збігається — протокол редагували.</b>'}</p><p>Перерахунок: тест <b>${fmt(r.ts)}</b>/24, практика <b>${fmt(r.ps)}</b>/16, разом <b>${fmt(r.tot)}</b>/40 — ${grade(r.tot)[0]}. У протоколі: ${esc(r.claimed)}.</p>`}
+ catch(e){out.innerHTML='<p class="err">Не вдалося розібрати протокол. Вставте його повністю, від заголовка до рядка «Код».</p>'}}
+
+/* ---------- кімната: живий зв'язок із табло ---------- */
+let room=null,liveOn=false;
+function presenceObj(){const c=testScore(S.qs),p=S.pr.locked?prScore(S.variant,S.pr).s:0;return{sur:S.sur.slice(0,60),nm:S.name.slice(0,60),gr:S.group.slice(0,30),v:S.variant,st:S.done?(S.auto?'time':'done'):(curView==='pr'?'mission':'arena'),n:S.qs.filter(q=>q.ans!==null).length,ok:c.ok,sc:Math.round((c.s+p)*10)/10,str:S.streak,best:S.best,pr:S.pr.locked?1:0,tabs:S.tabs,rem:S.done?0:Math.max(0,Math.round((S.start+DUR-Date.now())/1000)),t:Date.now()}}
+/* ---------- Google-таблиця: табло наживо поза Claude (див. README.md) ---------- */
+const SHEET_URL='';   // ← вставте сюди URL веб-застосунку Apps Script, що закінчується на /exec
+let shT=0,shSig='',shTm=0;
+function pushSheet(force){if(!SHEET_URL||!S||!S.start)return;const now=Date.now(),p=presenceObj(),sig=JSON.stringify({...p,rem:0,t:0});
+ if(!force&&sig===shSig&&now-shT<30000)return;if(!force&&now-shT<4000){clearTimeout(shTm);shTm=setTimeout(()=>pushSheet(true),4000-(now-shT));return}
+ shT=now;shSig=sig;if(!S.sid){S.sid=now.toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+ try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:S.sid,...p})}).catch(()=>{})}catch(e){}}
+function pushPresence(){pushSheet(S&&S.done);if(!room||!S||!S.start)return;try{room.presence({exam:presenceObj()}).catch(()=>{})}catch(e){}}
+(async()=>{try{room=await self.claude?.use?.('room')}catch(e){room=null}if(!room){boardLive();return}
+ room.onConnection(c=>{liveOn=c;$('#hLive').hidden=!(c&&S&&S.start);boardLive();if(c)pushPresence()},()=>{liveOn=false;$('#hLive').hidden=true;boardLive()});
+ room.onPeers(ch=>onPeers(ch.peers),()=>{});pushPresence()})();
+setInterval(pushPresence,20000);
+
+/* ---------- табло арени ---------- */
+const BKEY=KEY+'_board';let BD={map:{},log:[]};try{const x=JSON.parse(localStorage.getItem(BKEY));if(x&&x.map)BD=x}catch(e){}
+const bsave=()=>{try{localStorage.setItem(BKEY,JSON.stringify(BD))}catch(e){}};
+const ST={arena:['На арені','#ff6a2b',0],mission:['У місії Hopsan','#e2b04f',1],done:['Фініш','#4cc38a',3],time:['Час вичерпано','#ef4b4b',2],off:['Поза зв\'язком','#7d8590',4]};
+let flashKeys=new Set(),rq=0;
+function logEv(m){BD.log.unshift({t:Date.now(),m});BD.log=BD.log.slice(0,80)}
+function clean(p){const s=(x,n)=>typeof x==='string'?x.slice(0,n):'',nb=(x,lo,hi)=>typeof x==='number'&&isFinite(x)?Math.max(lo,Math.min(hi,x)):0;return{sur:s(p.sur,60),nm:s(p.nm,60),gr:s(p.gr,30),v:nb(p.v,0,50),st:ST[p.st]?p.st:'arena',n:nb(p.n,0,30),ok:nb(p.ok,0,30),sc:nb(p.sc,0,40),str:nb(p.str,0,30),best:nb(p.best,0,30),pr:p.pr?1:0,tabs:nb(p.tabs,0,999),rem:nb(p.rem,0,7200),t:nb(p.t,0,9e15)}}
+function onPeers(peers){const seen=new Set();for(const pe of peers){const raw=pe.presence&&pe.presence.exam;if(pe.kind!=='viewer'||!raw||typeof raw!=='object')continue;const p=clean(raw);if(!p.sur)continue;const k=(p.sur+'|'+p.nm+'|'+p.gr).toLowerCase();if(pe.stale){const o=BD.map[k];if(!o)BD.map[k]={p,seen:Date.now()-(pe.age||0),on:false};else if(!o.manual){o.p=p}continue}seen.add(k);const o=BD.map[k],q=o?.p,who=`${p.sur} ${p.nm}`;
+  if(!o)logEv(`${who} (${p.gr}) виходить на арену · білет №${p.v}`);
+  else if(q){if(p.str>=5&&p.str%5===0&&p.str!==q.str)logEv(`${who}: серія ×${p.str}!`);if(p.pr&&!q.pr)logEv(`${who} фіксує місію Hopsan`);if(p.tabs>q.tabs)logEv(`${who} залишав вікно арени (${p.tabs})`);if((p.st==='done'||p.st==='time')&&q.st!==p.st){logEv(p.st==='done'?`${who} фінішує: ${fmt(p.sc)}/40`:`${who}: час вичерпано, ${fmt(p.sc)}/40`);if(!$('#board').hidden)sfx.boom()}if(o.on===false&&!(p.st==='done'||p.st==='time'))logEv(`${who} знову на зв'язку`)}
+  if(!q||q.n!==p.n||q.st!==p.st||q.pr!==p.pr)flashKeys.add(k);BD.map[k]={p,seen:Date.now(),on:true}}
+ for(const [k,o] of Object.entries(BD.map))if(o.on&&!o.manual&&!seen.has(k)){o.on=false;o.seen=Date.now();if(!(o.p.st==='done'||o.p.st==='time'))logEv(`${o.p.sur} ${o.p.nm} зникає зі зв'язку`)}
+ bsave();if(!rq)rq=requestAnimationFrame(()=>{rq=0;renderBoard()})}
+function boardLive(){const el=$('#bLive');if(!el)return;if(SHEET_URL){el.textContent=shOk===true?'● Google-таблиця: оновлено о '+new Date(shAt).toLocaleTimeString('uk-UA'):shOk===false?'Google-таблиця не відповідає: перевірте URL, ключ і доступ «Усі»':'Підключення до Google-таблиці…';el.style.color=shOk?'var(--ok)':'var(--mute)';return}el.textContent=!room?'Живий зв\'язок недоступний у цьому перегляді: додавайте учасників за протоколом.':liveOn?'● Живий зв\'язок з ареною':'Підключення до арени…';el.style.color=room&&liveOn?'var(--ok)':'var(--mute)'}
+function portrait(col,init){return `<svg viewBox="0 0 96 96" aria-hidden="true"><defs><radialGradient id="pg${init}"><stop offset="0" stop-color="${col}" stop-opacity=".45"/><stop offset="1" stop-color="#111214" stop-opacity="0"/></radialGradient></defs><circle cx="48" cy="48" r="46" fill="#0d0e10" stroke="${col}" stroke-width="3"/><circle cx="48" cy="48" r="38" fill="url(#pg${init})"/><circle cx="48" cy="48" r="30" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 5"/><path d="M48 16l7 18H41zM48 80l-7-18h14zM16 48l18-7v14zM80 48l-18 7V41z" fill="#e2b04f"/><circle cx="48" cy="48" r="9" fill="${col}"/></svg>`}
+function renderBoard(){if($('#board').hidden)return;const f=$('#bFilter').value.trim().toLowerCase(),sort=$('#bSort').value;
+ let rows=Object.entries(BD.map).map(([k,o])=>({k,...o,s:(o.p.st==='done'||o.p.st==='time'||o.on||o.manual)?o.p.st:'off'})).filter(r=>!f||(r.p.sur+' '+r.p.nm+' '+r.p.gr).toLowerCase().includes(f));
+ const cmp={sc:(a,b)=>b.p.sc-a.p.sc,name:(a,b)=>a.p.sur.localeCompare(b.p.sur,'uk'),gr:(a,b)=>a.p.gr.localeCompare(b.p.gr,'uk')||a.p.sur.localeCompare(b.p.sur,'uk'),st:(a,b)=>ST[a.s][2]-ST[b.s][2]||b.p.sc-a.p.sc}[sort];rows.sort(cmp);
+ const all=Object.values(BD.map),fin=all.filter(o=>o.p.st==='done'||o.p.st==='time'),act=all.filter(o=>o.on&&!(o.p.st==='done'||o.p.st==='time')),avg=fin.length?fin.reduce((a,o)=>a+o.p.sc,0)/fin.length:0,lead=all.slice().sort((a,b)=>b.p.sc-a.p.sc)[0];
+ $('#bStats').innerHTML=[['Учасників',all.length],['На арені',act.length],['Фінішували',fin.length],['Середній бал фінішу',fin.length?fmt(avg):'—'],['Лідер',lead?esc(lead.p.sur)+' · '+fmt(lead.p.sc):'—']].map(([l,v])=>`<div class="bStat"><b>${v}</b>${l}</div>`).join('');
+ $('#tiles').innerHTML=rows.length?rows.map((r,i)=>{const p=r.p,[lab,col]=ST[r.s],bad=p.n-p.ok,m=Math.floor(p.rem/60);const ago=r.s==='off'?` · ${Math.max(1,Math.round((Date.now()-r.seen)/60000))} хв`:'';
+  return `<article class="pt${r.s==='off'?' off':''}${flashKeys.has(r.k)?' flash':''}" style="--sc:${col}" aria-label="${esc(p.sur)} ${esc(p.nm)}: ${lab}, ${fmt(p.sc)} балів"><div class="por">${portrait(col,i)}<span class="tk">№${p.v}</span></div><h4>${esc(p.sur)}</h4><div class="nm">${esc(p.nm)}</div><div class="gr">група ${esc(p.gr)}</div>
+  <div class="sc">${fmt(p.sc)}<small>/40</small></div><span class="stl">${lab}${ago}</span><div class="pb"><i style="width:${p.ok/30*100}%;background:#4cc38a"></i><i style="width:${bad/30*100}%;background:#ef4b4b"></i></div>
+  <div class="mt"><span>тест ${p.n}/30 · ✓${p.ok}</span><span>місія ${p.pr?'✓':'…'}</span></div><div class="mt"><span>серія ${p.str} (макс ${p.best})</span><span>${r.s==='done'||r.s==='time'||r.manual?'':(m+' хв')}${p.tabs?` · вкладки ${p.tabs}`:''}</span></div></article>`}).join(''):'<div class="empty">Табло порожнє. Учасники з\'являться тут, щойно вийдуть на арену з відкритою сторінкою екзамену (потрібен вхід у claude.ai і доступ до сторінки). Також можна додати учасника за протоколом.</div>';
+ flashKeys.clear();
+ $('#ticker').innerHTML=BD.log.length?BD.log.slice(0,40).map(l=>`<li>${esc(l.m)}<small>${new Date(l.t).toLocaleTimeString('uk-UA')}</small></li>`).join(''):'<li style="border:0;color:var(--mute)">Подій ще немає</li>'}
+let shOk=null,shAt=0,shBusy=false;const SKEY=KEY+'_sheetkey';
+function sheetKey(){try{return localStorage.getItem(SKEY)||''}catch(e){return ''}}
+async function pollSheet(){if(!SHEET_URL||$('#board').hidden||shBusy)return;const k=sheetKey();if(!k)return;shBusy=true;
+ try{const r=await fetch(SHEET_URL+'?key='+encodeURIComponent(k)+'&t='+Date.now());const j=await r.json();if(j.error==='key'){shOk=false;try{localStorage.removeItem(SKEY)}catch(e){}toast('Невірний ключ табло');askKey()}else if(Array.isArray(j.rows)){const now=+j.now||Date.now();onPeers(j.rows.map(x=>{const age=now-(+x.ts||0);return{kind:'viewer',presence:{exam:{...x,sur:String(x.sur||''),nm:String(x.nm||''),gr:String(x.gr||''),st:String(x.st||'')}},stale:age>60000,age}}));shOk=true;shAt=Date.now()}}catch(e){shOk=false}
+ shBusy=false;boardLive()}
+function askKey(){modal('Ключ табло','<p style="font-size:14px;color:var(--mute)">Введіть ключ читання (READ_KEY зі скрипта Google-таблиці). Він збережеться лише на цьому комп\'ютері.</p><input id="kIn" autocomplete="off" style="width:100%;min-height:44px;font-size:16px;background:#0d0e10;border:1px solid var(--line);border-radius:8px;padding:8px">',[['Скасувати','',null],['Зберегти','gold',()=>{try{localStorage.setItem(SKEY,$('#kIn').value.trim())}catch(e){}pollSheet()}]]);setTimeout(()=>$('#kIn')?.focus(),50)}
+setInterval(pollSheet,5000);
+function openBoard(){$('#teachOvl').hidden=true;$('#board').hidden=false;boardLive();renderBoard();if(SHEET_URL){if(sheetKey())pollSheet();else askKey()}try{if(location.hash!=='#tablo')history.replaceState(null,'','#tablo')}catch(e){}}
+$('#bClose').onclick=()=>{$('#board').hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+$('#bSort').onchange=renderBoard;$('#bFilter').oninput=renderBoard;
+$('#bClear').onclick=()=>modal('Очистити табло?',`<p>Усі плитки і хроніка зникнуть${SHEET_URL?', а Google-таблицю буде очищено':' з цього комп\'ютера'}. Учасники з відкритою сторінкою з'являться знову.</p>`,[['Скасувати','',null],['Очистити','hot',()=>{BD={map:{},log:[]};bsave();renderBoard();if(SHEET_URL&&sheetKey()){try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'clear',key:sheetKey()})}).catch(()=>{})}catch(e){}}}]]);
+$('#bAdd').onclick=()=>{modal('Додати учасника за протоколом','<p style="font-size:14px;color:var(--mute)">Вставте протокол студента повністю.</p><textarea id="bTxt" class="rep" style="min-height:160px"></textarea><p class="err" id="bErr"></p>',[['Скасувати','',null],['Додати','gold',()=>{try{const r=parseProtocol($('#bTxt').value);const p={sur:r.sur,nm:r.nm,gr:r.gr,v:r.v,st:r.time?'time':'done',n:r.n,ok:r.ok,sc:r.tot,str:0,best:0,pr:1,tabs:r.tabs,rem:0,t:Date.now()},k=(p.sur+'|'+p.nm+'|'+p.gr).toLowerCase();BD.map[k]={p,seen:Date.now(),on:false,manual:1};logEv(`${p.sur} ${p.nm}: протокол ${r.okCode?'підтверджено':'НЕ підтверджено'}, ${fmt(r.tot)}/40`);flashKeys.add(k);bsave();renderBoard()}catch(e){toast('Не вдалося розібрати протокол')}}]]);setTimeout(()=>$('#bTxt')?.focus(),50)};
+setInterval(()=>{if(!$('#board').hidden)renderBoard()},30000);
+
+/* ---------- старт ---------- */
+S=load();
+if(location.hash==='#tablo'){$('#teachOvl').hidden=false;teachPin()}
+if(S){if(S.done)renderFinal();else if(S.start){if(Date.now()>=S.start+DUR){finish(true)}else enterArena()}else{$('#entry').hidden=false;spin()}}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

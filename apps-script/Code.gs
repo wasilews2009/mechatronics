@@ -16,8 +16,24 @@ const SHEET_NAME = 'Табло';
 const HEAD = ['id', 'sur', 'nm', 'gr', 'v', 'st', 'n', 'ok', 'sc', 'str', 'best', 'pr', 'tabs', 'rem', 't', 'ts'];
 const ALLOWED_ST = ['arena', 'mission', 'done', 'time'];
 
+// Знаходить таблицю: за SHEET_ID, або ту, з якої відкрито скрипт,
+// або (для окремого проєкту без SHEET_ID) створює нову «Арена — табло» і запам'ятовує її.
+function book_() {
+  if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID.trim());
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty('AUTO_SHEET_ID');
+  if (saved) {
+    try { return SpreadsheetApp.openById(saved); } catch (err) { /* таблицю видалили — створимо нову */ }
+  }
+  const created = SpreadsheetApp.create('Арена — табло');
+  props.setProperty('AUTO_SHEET_ID', created.getId());
+  return created;
+}
+
 function sheet_() {
-  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book_();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
@@ -90,6 +106,7 @@ function doGet(e) {
 function clearBoard() {
   const sh = sheet_();
   if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  Logger.log('Табло очищено. Таблиця: ' + sh.getParent().getUrl());
 }
 
 function out_(o) {

@@ -7,12 +7,17 @@
 // Ключ читання табло. ОБОВ'ЯЗКОВО змініть на власний: його вводить лише викладач.
 const READ_KEY = 'змініть-цей-ключ';
 
+// Залиште порожнім, якщо скрипт відкрито з таблиці (Розширення → Apps Script).
+// Якщо проєкт створено окремо на script.google.com — вставте ID таблиці
+// (частина адреси між /d/ і /edit).
+const SHEET_ID = '';
+
 const SHEET_NAME = 'Табло';
 const HEAD = ['id', 'sur', 'nm', 'gr', 'v', 'st', 'n', 'ok', 'sc', 'str', 'best', 'pr', 'tabs', 'rem', 't', 'ts'];
 const ALLOWED_ST = ['arena', 'mission', 'done', 'time'];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);

@@ -820,7 +820,7 @@ function verify(){const out=$('#vOut');try{const r=parseProtocol($('#vTxt').valu
 let room=null,liveOn=false;
 function presenceObj(){const c=testScore(S.qs),p=S.pr.locked?prScore(S.variant,S.pr).s:0;return{sur:S.sur.slice(0,60),nm:S.name.slice(0,60),gr:S.group.slice(0,30),v:S.variant,st:S.done?(S.auto?'time':'done'):(curView==='pr'?'mission':'arena'),n:S.qs.filter(q=>q.ans!==null).length,ok:c.ok,sc:Math.round((c.s+p)*10)/10,str:S.streak,best:S.best,pr:S.pr.locked?1:0,tabs:S.tabs,rem:S.done?0:Math.max(0,Math.round((S.start+DUR-Date.now())/1000)),t:Date.now()}}
 /* ---------- Google-таблиця: табло наживо поза Claude (див. README.md) ---------- */
-const SHEET_URL='';   // ← вставте сюди URL веб-застосунку Apps Script, що закінчується на /exec
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzs98P98ku0oI3m-ELcw4ch5tU-kOXpl4SSZnJvIEljR1BQfryeJ9mwXHVwTIJi_P9W0A/exec';   // ← вставте сюди URL веб-застосунку Apps Script, що закінчується на /exec
 let shT=0,shSig='',shTm=0;
 function pushSheet(force){if(!SHEET_URL||!S||!S.start)return;const now=Date.now(),p=presenceObj(),sig=JSON.stringify({...p,rem:0,t:0});
  if(!force&&sig===shSig&&now-shT<30000)return;if(!force&&now-shT<4000){clearTimeout(shTm);shTm=setTimeout(()=>pushSheet(true),4000-(now-shT));return}
